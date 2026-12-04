@@ -1,0 +1,3209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeu d'évasion Semaine 15 — La Fabrique du Père Noël (Maths 4e année)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Polices chaleureuses style dessin animé -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       STYLES PRINCIPAUX — DIRECTION ARTISTIQUE PIXAR / GHIBLI NOËL
+       ========================================================================= */
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+      --gold-light: #fef08a;
+      --gold-main: #f59e0b;
+      --gold-dark: #b45309;
+      --wood-dark: #3b1f0e;
+      --wood-mid: #5c3118;
+      --wood-light: #8c4f2b;
+      --crimson: #dc2626;
+      --pine: #0f3d2e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    body {
+      font-family: var(--font-body);
+      margin: 0;
+      padding: 0;
+      background: #0b1622;
+      color: #fffbeb;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Boutons tactiles style dessin animé */
+    .btn-cartoon {
+      position: relative;
+      font-family: var(--font-display);
+      border-radius: 1rem;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      cursor: pointer;
+    }
+    .btn-cartoon:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.07);
+    }
+    .btn-cartoon:active:not(:disabled) {
+      transform: translateY(3px) scale(0.98);
+    }
+    .btn-cartoon:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #d97706 100%);
+      color: #451a03;
+      border: 3px solid #fef9c3;
+      box-shadow: 0 5px 0 #92400e, 0 10px 20px rgba(0, 0, 0, 0.35);
+    }
+    .btn-gold:active:not(:disabled) {
+      box-shadow: 0 2px 0 #92400e, 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 60%, #991b1b 100%);
+      color: #fffbeb;
+      border: 3px solid #fecaca;
+      box-shadow: 0 5px 0 #7f1d1d, 0 10px 20px rgba(0, 0, 0, 0.35);
+    }
+    .btn-crimson:active:not(:disabled) {
+      box-shadow: 0 2px 0 #7f1d1d;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 65%, #065f46 100%);
+      color: #ecfdf5;
+      border: 3px solid #a7f3d0;
+      box-shadow: 0 5px 0 #064e3b, 0 10px 20px rgba(0, 0, 0, 0.35);
+    }
+    .btn-emerald:active:not(:disabled) {
+      box-shadow: 0 2px 0 #064e3b;
+    }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #9a5b32 0%, #6b3819 65%, #47230e 100%);
+      color: #fef3c7;
+      border: 2px solid #d97706;
+      box-shadow: 0 4px 0 #2e1507, 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Panneau en bois chaleureux */
+    .wood-panel {
+      background: linear-gradient(180deg, rgba(66, 33, 15, 0.94) 0%, rgba(41, 20, 9, 0.97) 100%);
+      border: 3px solid #d97706;
+      box-shadow: inset 0 2px 10px rgba(254, 240, 138, 0.18), 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .parchment-card {
+      background: linear-gradient(180deg, #fffdf5 0%, #fef3c7 100%);
+      color: #3b1f0e;
+      border: 4px solid #d97706;
+      box-shadow: inset 0 0 24px rgba(217, 119, 6, 0.16), 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Stations d'énigmes dans la pièce */
+    .station-card {
+      background: linear-gradient(160deg, rgba(45, 24, 14, 0.86) 0%, rgba(24, 15, 18, 0.90) 100%);
+      backdrop-filter: blur(8px);
+      border: 3px solid rgba(251, 191, 36, 0.65);
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .station-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      border-color: #fde047;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(251, 191, 36, 0.45);
+    }
+    .station-card.solved {
+      border-color: #34d399;
+      background: linear-gradient(160deg, rgba(16, 62, 46, 0.88) 0%, rgba(12, 36, 30, 0.92) 100%);
+    }
+
+    /* Animations subtiles d'ambiance */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(253, 224, 71, 0.45), 0 8px 20px rgba(0, 0, 0, 0.4); }
+      50% { box-shadow: 0 0 32px rgba(253, 224, 71, 0.95), 0 10px 28px rgba(0, 0, 0, 0.5); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes swingPendulum {
+      0%, 100% { transform: rotate(-16deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.92; }
+      50% { transform: scaleY(1.12) scaleX(0.94); opacity: 1; }
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes conveyorMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(80px); }
+    }
+    @keyframes auroraWave {
+      0%, 100% { transform: translateX(-20px) skewX(-6deg); opacity: 0.55; }
+      50% { transform: translateX(25px) skewX(6deg); opacity: 0.85; }
+    }
+
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .animate-glow { animation: pulseGlow 2.1s ease-in-out infinite; }
+    .animate-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+    .animate-spin-slow { animation: spinSlow 18s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .animate-spin-rev { animation: spinReverse 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .animate-pendulum { animation: swingPendulum 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+    .animate-flame { animation: flameFlicker 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+    .animate-shake { animation: shakeError 0.42s ease-in-out; }
+    .animate-pop { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes fadeInSoft {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .animate-fade-soft { animation: fadeInSoft 0.16s ease-out forwards; }
+    .animate-conveyor { animation: conveyorMove 3.2s linear infinite; }
+    .animate-aurora { animation: auroraWave 6s ease-in-out infinite; }
+
+    /* =========================================================================
+       PORTES MAGIQUES ANIMÉES EN 3D (TRANSITIONS & GRANDE PORTE FINALE)
+       ========================================================================= */
+    .door-stage-3d {
+      perspective: 1400px;
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      height: 370px;
+      margin: 0 auto;
+    }
+    .door-portal-glow {
+      position: absolute;
+      inset: 14px;
+      border-radius: 170px 170px 12px 12px;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fef08a 30%, #f59e0b 65%, #7c2d12 100%);
+      opacity: 0;
+      transition: opacity 0.9s ease 0.25s;
+      box-shadow: 0 0 80px 30px rgba(253, 224, 71, 0.85);
+    }
+    .door-stage-3d.is-open .door-portal-glow {
+      opacity: 1;
+    }
+
+    .door-frame-arch {
+      position: absolute;
+      inset: 0;
+      border-radius: 190px 190px 16px 16px;
+      border: 14px solid #78350f;
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8), 0 0 35px rgba(251, 191, 36, 0.55);
+      pointer-events: none;
+      z-index: 20;
+    }
+    .door-frame-arch.grand-arch {
+      border-color: #d97706;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85), 0 0 60px rgba(253, 224, 71, 0.9);
+    }
+
+    .door-leaf {
+      position: absolute;
+      top: 12px;
+      bottom: 12px;
+      width: calc(50% - 12px);
+      transform-style: preserve-3d;
+      transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+      overflow: hidden;
+    }
+    .door-leaf-left {
+      left: 12px;
+      transform-origin: left center;
+      border-top-left-radius: 175px;
+      border-bottom-left-radius: 6px;
+      background: linear-gradient(90deg, #451a03 0%, #7c2d12 45%, #5c240c 100%);
+      border-right: 3px solid #fbbf24;
+      box-shadow: inset 6px 0 18px rgba(0, 0, 0, 0.55);
+    }
+    .door-leaf-right {
+      right: 12px;
+      transform-origin: right center;
+      border-top-right-radius: 175px;
+      border-bottom-right-radius: 6px;
+      background: linear-gradient(270deg, #451a03 0%, #7c2d12 45%, #5c240c 100%);
+      border-left: 3px solid #fbbf24;
+      box-shadow: inset -6px 0 18px rgba(0, 0, 0, 0.55);
+    }
+    .door-leaf.grand-leaf {
+      background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 55%, #450a0a 100%);
+      border-color: #fde047;
+    }
+
+    .door-stage-3d.is-open .door-leaf-left {
+      transform: rotateY(-122deg);
+    }
+    .door-stage-3d.is-open .door-leaf-right {
+      transform: rotateY(122deg);
+    }
+
+    /* Particules magiques de transition */
+    @keyframes magicBurst {
+      0% { transform: translate(0, 0) scale(0.3) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(220deg); opacity: 0; }
+    }
+    .magic-particle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      z-index: 30;
+      animation: magicBurst 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Glisser-déposer et cartes interactives */
+    .drag-chip {
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .drag-chip:active {
+      cursor: grabbing;
+    }
+    .drag-chip.selected-chip {
+      transform: scale(1.06);
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 8px 18px rgba(0, 0, 0, 0.2);
+    }
+    .drop-zone {
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .drop-zone.drag-over {
+      background-color: rgba(253, 224, 71, 0.35) !important;
+      border-color: #d97706 !important;
+      transform: scale(1.03);
+    }
+
+    /* Flocons de neige animés en arrière-plan */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Barre de défilement élégante pour les modales */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(120, 53, 15, 0.15);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #d97706;
+      border-radius: 999px;
+    }
+
+    /* Animation du couvercle du coffre */
+    .chest-lid-anim {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center bottom;
+    }
+    .chest-opened .chest-lid-anim {
+      transform: translateY(-10px) rotate(-18deg);
+    }
+  </style>
+</head>
+<body>
+  <!-- Toile de flocons de neige magiques -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Conteneur principal de l'application -->
+  <div id="app-root" class="relative z-10 min-h-screen flex flex-col"></div>
+
+  <!-- Conteneur des modales (Énigmes, Coffre, Carte, Transitions de portes) -->
+  <div id="modal-root" class="relative z-40"></div>
+
+  <!-- Conteneur des notifications toast / confettis -->
+  <div id="fx-root" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <script>
+    /* =========================================================================
+       1. MOTEUR SONORE SYNTHÉTISÉ (WEB AUDIO API — ZÉRO URL EXTERNE)
+       ========================================================================= */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {
+          // Mode silencieux gracieux si l'audio n'est pas disponible
+        }
+      },
+      playTone(freq, duration = 0.18, type = 'sine', volume = 0.12, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+      click() {
+        this.playTone(580, 0.07, 'triangle', 0.09);
+      },
+      place() {
+        this.playTone(440, 0.09, 'sine', 0.1);
+        this.playTone(660, 0.1, 'sine', 0.09, 0.05);
+      },
+      success() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, 0.25, 'triangle', 0.13, i * 0.08));
+      },
+      error() {
+        this.playTone(230, 0.18, 'sawtooth', 0.08, 0);
+        this.playTone(185, 0.24, 'sawtooth', 0.08, 0.12);
+      },
+      chestOpen() {
+        const notes = [392, 493.88, 587.33, 783.99, 987.77, 1174.66];
+        notes.forEach((n, i) => this.playTone(n, 0.32, 'triangle', 0.14, i * 0.075));
+      },
+      doorOpen() {
+        const notes = [330, 392, 493.88, 587.33, 659.25, 783.99, 987.77, 1318.5];
+        notes.forEach((n, i) => this.playTone(n, 0.45, 'sine', 0.11, i * 0.09));
+      },
+      victory() {
+        const melody = [
+          [523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.38],
+          [783.99, 0.54], [1046.5, 0.68], [1318.5, 0.85]
+        ];
+        melody.forEach(([n, d]) => this.playTone(n, 0.42, 'triangle', 0.15, d));
+      }
+    };
+
+    /* =========================================================================
+       2. FLOCONS DE NEIGE SUR CANVAS RESPONSIF
+       ========================================================================= */
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let flakes = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(75, Math.max(30, Math.floor(window.innerWidth / 22)));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.6 + 1,
+          speedY: Math.random() * 0.85 + 0.35,
+          drift: Math.random() * 0.6 - 0.3,
+          alpha: Math.random() * 0.55 + 0.25
+        }));
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 252, 240, ${f.alpha})`;
+          ctx.fill();
+          f.y += f.speedY;
+          f.x += f.drift + Math.sin(f.y * 0.015) * 0.35;
+          if (f.y > canvas.height + 5) {
+            f.y = -5;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width + 5) f.x = -5;
+          if (f.x < -5) f.x = canvas.width + 5;
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* =========================================================================
+       3. GÉNÉRATEURS SVG MATHÉMATIQUES RIGOUREUX (HORLOGES, FRISES, DALLAGES)
+       ========================================================================= */
+    let svgUidCounter = 0;
+
+    /**
+     * Génère une horloge analogique SVG mathématiquement exacte avec IDs uniques.
+     * - 60 graduations de minutes (12 principales pour les heures)
+     * - Aiguille des heures (rouge, courte) proportionnelle aux minutes
+     * - Aiguille des minutes (bleu marine, longue) exacte à la minute près
+     */
+    function renderClockSVG(hour, minute, size = 180, label = '') {
+      const uid = ++svgUidCounter;
+      const cx = 100;
+      const cy = 100;
+      const h12 = ((hour % 12) + 12) % 12;
+      const mNorm = ((minute % 60) + 60) % 60;
+
+      const minDeg = mNorm * 6;
+      const hourDeg = h12 * 30 + mNorm * 0.5;
+
+      let ticks = '';
+      for (let i = 0; i < 60; i++) {
+        const ang = (i * 6 - 90) * (Math.PI / 180);
+        const isHour = i % 5 === 0;
+        const r1 = isHour ? 73 : 78;
+        const r2 = 83;
+        const x1 = cx + r1 * Math.cos(ang);
+        const y1 = cy + r1 * Math.sin(ang);
+        const x2 = cx + r2 * Math.cos(ang);
+        const y2 = cy + r2 * Math.sin(ang);
+        ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHour ? '#451a03' : '#92400e'}" stroke-width="${isHour ? 3.2 : 1.4}" stroke-linecap="round"/>`;
+      }
+
+      let nums = '';
+      for (let n = 1; n <= 12; n++) {
+        const ang = (n * 30 - 90) * (Math.PI / 180);
+        const rNum = 60;
+        const nx = cx + rNum * Math.cos(ang);
+        const ny = cy + rNum * Math.sin(ang) + 5;
+        nums += `<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14.5" font-weight="700" fill="#3b1f0e">${n}</text>`;
+      }
+
+      const hRad = (hourDeg - 90) * (Math.PI / 180);
+      const mRad = (minDeg - 90) * (Math.PI / 180);
+      const hx = cx + 42 * Math.cos(hRad);
+      const hy = cy + 42 * Math.sin(hRad);
+      const mx = cx + 66 * Math.cos(mRad);
+      const my = cy + 66 * Math.sin(mRad);
+
+      return `
+        <div class="inline-flex flex-col items-center">
+          <svg viewBox="0 0 200 200" width="${size}" height="${size}" class="drop-shadow-lg max-w-full h-auto" role="img" aria-label="Horloge analogique">
+            <defs>
+              <radialGradient id="clockFaceGrad_${uid}" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="85%" stop-color="#fef3c7"/>
+                <stop offset="100%" stop-color="#fde68a"/>
+              </radialGradient>
+              <linearGradient id="clockRimGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="50%" stop-color="#d97706"/>
+                <stop offset="100%" stop-color="#78350f"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="95" fill="url(#clockRimGrad_${uid})" stroke="#451a03" stroke-width="3"/>
+            <circle cx="100" cy="100" r="86" fill="url(#clockFaceGrad_${uid})" stroke="#b45309" stroke-width="2"/>
+            <circle cx="100" cy="133" r="3" fill="#dc2626" opacity="0.45"/>
+            <ellipse cx="94" cy="135" rx="5" ry="2.2" transform="rotate(-20 94 135)" fill="#15803d" opacity="0.35"/>
+            <ellipse cx="106" cy="135" rx="5" ry="2.2" transform="rotate(20 106 135)" fill="#15803d" opacity="0.35"/>
+            ${ticks}
+            ${nums}
+            <line x1="100" y1="100" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#1e3a8a" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="100" y1="100" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#dc2626" stroke-width="6.8" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="7" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
+            <circle cx="100" cy="100" r="2.5" fill="#fef9c3"/>
+          </svg>
+          ${label ? `<span class="mt-1.5 px-3 py-0.5 rounded-full bg-amber-900/90 text-amber-100 text-xs font-bold tracking-wide">${label}</span>` : ''}
+        </div>
+      `;
+    }
+
+    /**
+     * Motif asymétrique 1.1 : Canne en bonbon penchée à droite + étoile à gauche + houx en bas à gauche
+     */
+    function motifCandyCane(transform = '') {
+      return `
+        <g transform="${transform}">
+          <polygon points="24,18 27,26 36,26 29,31 32,39 24,34 16,39 19,31 12,26 21,26" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+          <path d="M 42 84 L 62 32 C 66 20, 82 20, 84 32 C 85 38, 80 43, 76 42" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+          <path d="M 42 84 L 62 32 C 66 20, 82 20, 84 32 C 85 38, 80 43, 76 42" fill="none" stroke="#dc2626" stroke-width="12" stroke-dasharray="8 8" stroke-linecap="round"/>
+          <path d="M 42 84 L 62 32 C 66 20, 82 20, 84 32 C 85 38, 80 43, 76 42" fill="none" stroke="#991b1b" stroke-width="1.5" opacity="0.4"/>
+          <ellipse cx="26" cy="76" rx="12" ry="6" transform="rotate(-25 26 76)" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+          <circle cx="34" cy="80" r="5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+        </g>
+      `;
+    }
+
+    /**
+     * Carreau de pain d'épices asymétrique (100x100) pour les dallages par réflexion (3.1 et 3.2)
+     */
+    function motifGingerbreadTile(orient = 'TL') {
+      const tMap = {
+        TL: '',
+        TR: 'translate(100,0) scale(-1,1)',
+        BL: 'translate(0,100) scale(1,-1)',
+        BR: 'translate(100,100) scale(-1,-1)'
+      };
+      return `
+        <g transform="${tMap[orient] || ''}">
+          <rect x="0" y="0" width="100" height="100" fill="#b45309"/>
+          <rect x="2" y="2" width="96" height="96" fill="#c2681a" stroke="#78350f" stroke-width="2"/>
+          <path d="M 0 36 Q 48 36, 64 100 L 100 100 L 100 66 Q 68 58, 36 0 L 0 0 Z" fill="#fef3c7" opacity="0.92"/>
+          <path d="M 0 18 Q 58 22, 82 100" fill="none" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/>
+          <polygon points="0,100 0,62 38,100" fill="#15803d"/>
+          <circle cx="14" cy="86" r="5" fill="#fde047"/>
+          <circle cx="80" cy="22" r="11" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="80" cy="22" r="4" fill="#ffffff"/>
+        </g>
+      `;
+    }
+
+    /**
+     * Motif 4.2 : Traîneau du Père Noël asymétrique (pointe à droite, siège à gauche)
+     */
+    function motifSleigh(transform = '') {
+      return `
+        <g transform="${transform}">
+          <path d="M 14 78 L 78 78 C 90 78, 94 64, 84 60" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="28" y1="78" x2="32" y2="62" stroke="#d97706" stroke-width="4"/>
+          <line x1="66" y1="78" x2="62" y2="62" stroke="#d97706" stroke-width="4"/>
+          <path d="M 18 32 C 14 55, 22 66, 36 66 L 74 66 C 80 66, 84 52, 74 48 L 46 48 C 36 48, 30 34, 18 32 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+          <ellipse cx="38" cy="36" rx="13" ry="11" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+          <rect x="46" y="34" width="12" height="12" rx="2" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
+          <line x1="52" y1="34" x2="52" y2="46" stroke="#fde047" stroke-width="2.5"/>
+          <circle cx="72" cy="56" r="4" fill="#fde047"/>
+        </g>
+      `;
+    }
+
+    /**
+     * Motif 4.4 : Botte de lutin (pointe vers la droite ou la gauche)
+     */
+    function motifElfBoot(dir = 'R') {
+      const tr = dir === 'L' ? 'translate(100,0) scale(-1,1)' : '';
+      return `
+        <g transform="${tr}">
+          <path d="M 28 20 L 54 20 L 54 58 C 66 58, 76 54, 84 44 C 89 56, 84 78, 64 80 L 28 80 Z" fill="#15803d" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="22,20 34,34 42,24 50,34 60,20 56,12 26,12" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <circle cx="86" cy="43" r="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+          <circle cx="84" cy="41" r="2" fill="#fef9c3"/>
+          <rect x="34" y="54" width="14" height="10" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1.8"/>
+        </g>
+      `;
+    }
+
+    /**
+     * Motif 5.3 : Petit train en bois (cheminée à gauche, cabine à droite, roues en bas)
+     */
+    function motifToyTrain(transform = '') {
+      return `
+        <g transform="${transform}">
+          <circle cx="24" cy="18" r="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="35" cy="14" r="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+          <rect x="20" y="28" width="12" height="22" rx="2" fill="#1e293b"/>
+          <rect x="17" y="26" width="18" height="6" rx="2" fill="#f59e0b"/>
+          <rect x="16" y="46" width="44" height="24" rx="4" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="54" y="28" width="30" height="42" rx="4" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <rect x="61" y="35" width="16" height="14" rx="2" fill="#fef08a" stroke="#92400e" stroke-width="1.5"/>
+          <rect x="50" y="24" width="38" height="6" rx="2" fill="#f59e0b"/>
+          <circle cx="28" cy="74" r="10" fill="#f59e0b" stroke="#78350f" stroke-width="3"/>
+          <circle cx="28" cy="74" r="3" fill="#451a03"/>
+          <circle cx="68" cy="74" r="10" fill="#f59e0b" stroke="#78350f" stroke-width="3"/>
+          <circle cx="68" cy="74" r="3" fill="#451a03"/>
+        </g>
+      `;
+    }
+
+    /**
+     * Motif 6.3 : Carreau étoilé du Hangar du Grand Traîneau (100x100)
+     */
+    function motifStarryTile(orient = 'TL') {
+      const tMap = {
+        TL: '',
+        TR: 'translate(100,0) scale(-1,1)',
+        BL: 'translate(0,100) scale(1,-1)',
+        BR: 'translate(100,100) scale(-1,-1)'
+      };
+      return `
+        <g transform="${tMap[orient] || ''}">
+          <rect x="0" y="0" width="100" height="100" fill="#1e3a5f"/>
+          <rect x="2" y="2" width="96" height="96" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/>
+          <polygon points="100,100 100,40 48,72 40,100" fill="#f59e0b"/>
+          <polygon points="100,100 100,56 62,80 56,100" fill="#fef08a"/>
+          <path d="M 10 0 Q 25 55, 100 22" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="13" fill="#dc2626" stroke="#fde047" stroke-width="2.5"/>
+          <circle cx="20" cy="20" r="3.5" fill="#fca5a5"/>
+          <polygon points="20,70 30,82 20,94 10,82" fill="#34d399"/>
+        </g>
+      `;
+    }
+
+    /**
+     * Génère un mini-calendrier SVG de Décembre pour l'énigme 4.3
+     */
+    function renderDecemberCalendarSVG() {
+      const daysHeader = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+      let cells = '';
+      const startCol = 2;
+      daysHeader.forEach((d, idx) => {
+        cells += `<text x="${26 + idx * 42}" y="58" text-anchor="middle" font-family="Fredoka" font-size="13" font-weight="700" fill="#92400e">${d}</text>`;
+      });
+
+      for (let day = 1; day <= 31; day++) {
+        const pos = startCol + (day - 1);
+        const col = pos % 7;
+        const row = Math.floor(pos / 7);
+        const x = 8 + col * 42;
+        const y = 66 + row * 32;
+        const isStart = day === 4;
+        const isXmas = day === 25;
+        let bg = '#fffbeb';
+        let stroke = '#e7d5b0';
+        let txtColor = '#451a03';
+        if (isStart) { bg = '#dbeafe'; stroke = '#2563eb'; txtColor = '#1d4ed8'; }
+        if (isXmas) { bg = '#fef08a'; stroke = '#dc2626'; txtColor = '#b91c1c'; }
+
+        cells += `
+          <rect x="${x}" y="${y}" width="36" height="27" rx="6" fill="${bg}" stroke="${stroke}" stroke-width="${isStart || isXmas ? 2.5 : 1.2}"/>
+          <text x="${x + 18}" y="${y + 18}" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="900" fill="${txtColor}">${day}</text>
+          ${isXmas ? `<text x="${x + 29}" y="${y + 10}" font-size="10">⭐</text>` : ''}
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 310 238" class="w-full max-w-[330px] mx-auto drop-shadow-md rounded-xl">
+          <rect x="0" y="0" width="310" height="238" rx="16" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>
+          <rect x="0" y="0" width="310" height="40" rx="14" fill="#b91c1c"/>
+          <rect x="0" y="24" width="310" height="16" fill="#b91c1c"/>
+          <text x="155" y="27" text-anchor="middle" font-family="Fredoka" font-size="18" font-weight="700" fill="#fef08a">🎄 DÉCEMBRE 🎄</text>
+          ${cells}
+        </svg>
+      `;
+    }
+
+    /**
+     * Génère une barre de temps / droite numérique proportionnelle SVG pour les problèmes de durées
+     */
+    function renderGraduatedTimelineSVG(title, ticks, jumps = []) {
+      const width = 440;
+      const height = 112;
+      const startX = 36;
+      const endX = 404;
+      const axisY = 70;
+      const span = endX - startX;
+      const count = Math.max(2, ticks.length);
+      const getX = (i) => startX + (i / (count - 1)) * span;
+
+      const jumpsHTML = jumps.map((j) => {
+        const x1 = getX(j.fromIdx);
+        const x2 = getX(j.toIdx);
+        const midX = (x1 + x2) / 2;
+        const arcTop = j.toIdx - j.fromIdx > 1 ? 16 : 28;
+        const col = j.color || '#dc2626';
+        return `
+          <path d="M ${x1.toFixed(1)} ${axisY - 8} Q ${midX.toFixed(1)} ${arcTop}, ${x2.toFixed(1)} ${axisY - 8}" fill="none" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+          <polygon points="${(x2 - 6).toFixed(1)},${axisY - 14} ${(x2 + 1).toFixed(1)},${axisY - 7} ${(x2 - 7).toFixed(1)},${axisY - 5}" fill="${col}"/>
+          <rect x="${(midX - 28).toFixed(1)}" y="${arcTop - 6}" width="56" height="19" rx="9" fill="${col}"/>
+          <text x="${midX.toFixed(1)}" y="${arcTop + 7}" text-anchor="middle" font-family="Nunito" font-size="10.5" font-weight="900" fill="#ffffff">${j.label}</text>
+        `;
+      }).join('');
+
+      const ticksHTML = ticks.map((t, i) => {
+        const x = getX(i);
+        const isStart = t.highlight === 'start';
+        const isEnd = t.highlight === 'end';
+        const isMid = t.highlight === 'mid';
+        const dotColor = isStart ? '#2563eb' : isEnd ? '#16a34a' : isMid ? '#d97706' : '#78350f';
+        const txtColor = isStart ? '#1d4ed8' : isEnd ? '#15803d' : '#451a03';
+        return `
+          <line x1="${x.toFixed(1)}" y1="${axisY - 8}" x2="${x.toFixed(1)}" y2="${axisY + 8}" stroke="${dotColor}" stroke-width="${isStart || isEnd ? 3.2 : 2}"/>
+          <circle cx="${x.toFixed(1)}" cy="${axisY}" r="${isStart || isEnd ? 5.5 : 3.5}" fill="${dotColor}" stroke="#fffbeb" stroke-width="1.5"/>
+          <text x="${x.toFixed(1)}" y="${axisY + 25}" text-anchor="middle" font-family="Nunito" font-size="11.5" font-weight="${isStart || isEnd ? '900' : '700'}" fill="${txtColor}">${t.label}</text>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-amber-800 text-center mb-1">${title}</div>
+          <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-lg mx-auto bg-white/80 rounded-xl border border-amber-300">
+            <line x1="${startX - 10}" y1="${axisY}" x2="${endX + 14}" y2="${axisY}" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="${endX + 10},${axisY - 5} ${endX + 20},${axisY} ${endX + 10},${axisY + 5}" fill="#78350f"/>
+            ${jumpsHTML}
+            ${ticksHTML}
+          </svg>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       4. DÉCORS ILLUSTRÉS RICHES (4 PIÈCES UNIQUES STYLE PIXAR / GHIBLI)
+       ========================================================================= */
+    function renderRoomBackdropSVG(roomId) {
+      const fairyLights = `
+        <path d="M 0 38 Q 200 88, 400 42 T 800 45 T 1200 40 T 1600 48" fill="none" stroke="#14532d" stroke-width="6"/>
+        ${[90, 190, 290, 410, 520, 640, 760, 880, 1000, 1120, 1250, 1380, 1500].map((x, i) => {
+          const colors = ['#fde047', '#ef4444', '#38bdf8', '#4ade80', '#f59e0b'];
+          const y = 48 + Math.sin(i * 1.1) * 14;
+          const col = colors[i % colors.length];
+          return `
+            <circle cx="${x}" cy="${y}" r="14" fill="${col}" opacity="0.25" class="animate-twinkle" style="animation-delay:${i * 0.18}s"/>
+            <circle cx="${x}" cy="${y}" r="6" fill="${col}" stroke="#ffffff" stroke-width="1.2"/>
+          `;
+        }).join('')}
+      `;
+
+      switch (roomId) {
+        case 1:
+          return `
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="r1Wall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3b1d12"/>
+                  <stop offset="60%" stop-color="#6b341c"/>
+                  <stop offset="100%" stop-color="#2e160d"/>
+                </linearGradient>
+                <radialGradient id="r1Glow" cx="50%" cy="35%" r="55%">
+                  <stop offset="0%" stop-color="#fde68a" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1600" height="900" fill="url(#r1Wall)"/>
+              ${Array.from({ length: 20 }, (_, i) => `<line x1="${i * 85}" y1="0" x2="${i * 85}" y2="900" stroke="#241008" stroke-width="3" opacity="0.45"/>`).join('')}
+              <rect x="110" y="130" width="280" height="310" rx="140" fill="#0f2942" stroke="#78350f" stroke-width="16"/>
+              <circle cx="290" cy="210" r="32" fill="#fef9c3" opacity="0.85"/>
+              <path d="M 118 390 Q 200 350, 260 390 T 382 380 L 382 435 L 118 435 Z" fill="#e0f2fe"/>
+              <line x1="250" y1="130" x2="250" y2="440" stroke="#78350f" stroke-width="10"/>
+              <line x1="110" y1="295" x2="390" y2="295" stroke="#78350f" stroke-width="10"/>
+              <rect x="470" y="160" width="660" height="18" rx="6" fill="#451a03"/>
+              ${[500, 560, 620, 680, 740, 820, 880, 950, 1020].map((x, i) => {
+                const cols = ['#dc2626', '#16a34a', '#2563eb', '#f59e0b', '#9333ea'];
+                return `<rect x="${x}" y="82" width="38" height="78" rx="8" fill="${cols[i % 5]}" stroke="#fef3c7" stroke-width="2"/>
+                        <line x1="${x + 19}" y1="82" x2="${x + 19}" y2="160" stroke="#fde047" stroke-width="5"/>`;
+              }).join('')}
+              <rect x="0" y="720" width="1600" height="180" fill="#3a1c0d"/>
+              <ellipse cx="800" cy="815" rx="540" ry="58" fill="#991b1b" stroke="#f59e0b" stroke-width="6"/>
+              <rect x="60" y="640" width="110" height="110" rx="12" fill="#dc2626" stroke="#fef08a" stroke-width="4"/>
+              <line x1="115" y1="640" x2="115" y2="750" stroke="#fde047" stroke-width="14"/>
+              <line x1="60" y1="695" x2="170" y2="695" stroke="#fde047" stroke-width="14"/>
+              <rect x="1420" y="655" width="120" height="95" rx="12" fill="#15803d" stroke="#bbf7d0" stroke-width="4"/>
+              <line x1="1480" y1="655" x2="1480" y2="750" stroke="#ef4444" stroke-width="14"/>
+              <rect width="1600" height="900" fill="url(#r1Glow)"/>
+              ${fairyLights}
+            </svg>
+          `;
+
+        case 2:
+          return `
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="r2Wall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#172554"/>
+                  <stop offset="55%" stop-color="#1e3a5f"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+              <rect width="1600" height="900" fill="url(#r2Wall)"/>
+              <g class="animate-spin-slow" opacity="0.24">
+                <circle cx="240" cy="280" r="145" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="28 18"/>
+                <circle cx="240" cy="280" r="95" fill="none" stroke="#fbbf24" stroke-width="12"/>
+              </g>
+              <g class="animate-spin-rev" opacity="0.22">
+                <circle cx="1360" cy="250" r="170" fill="none" stroke="#fbbf24" stroke-width="30" stroke-dasharray="32 20"/>
+                <circle cx="1360" cy="250" r="110" fill="none" stroke="#fde047" stroke-width="10"/>
+              </g>
+              <rect x="690" y="95" width="220" height="630" rx="28" fill="#5c2d13" stroke="#d97706" stroke-width="8"/>
+              <circle cx="800" cy="215" r="76" fill="#fef3c7" stroke="#b45309" stroke-width="8"/>
+              <line x1="800" y1="215" x2="800" y2="165" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>
+              <line x1="800" y1="215" x2="842" y2="215" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
+              <rect x="735" y="330" width="130" height="310" rx="16" fill="#1e1b4b" stroke="#f59e0b" stroke-width="4"/>
+              <g class="animate-pendulum">
+                <line x1="800" y1="345" x2="800" y2="560" stroke="#fbbf24" stroke-width="7"/>
+                <circle cx="800" cy="575" r="32" fill="#f59e0b" stroke="#fef08a" stroke-width="5"/>
+              </g>
+              <rect x="0" y="725" width="1600" height="175" fill="#2c170b"/>
+              ${fairyLights}
+            </svg>
+          `;
+
+        case 3:
+          return `
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="r3Wall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6b2b10"/>
+                  <stop offset="55%" stop-color="#9a4419"/>
+                  <stop offset="100%" stop-color="#451a03"/>
+                </linearGradient>
+              </defs>
+              <rect width="1600" height="900" fill="url(#r3Wall)"/>
+              <path d="M 0 0 L 1600 0 L 1600 85 Q 1520 135, 1440 85 T 1280 85 T 1120 85 T 960 85 T 800 85 T 640 85 T 480 85 T 320 85 T 160 85 T 0 85 Z" fill="#fffbeb" opacity="0.88"/>
+              <rect x="65" y="70" width="66" height="680" rx="20" fill="#ffffff"/>
+              <rect x="65" y="70" width="66" height="680" rx="20" fill="none" stroke="#dc2626" stroke-width="28" stroke-dasharray="30 30"/>
+              <rect x="1469" y="70" width="66" height="680" rx="20" fill="#ffffff"/>
+              <rect x="1469" y="70" width="66" height="680" rx="20" fill="none" stroke="#16a34a" stroke-width="28" stroke-dasharray="30 30"/>
+              <path d="M 620 720 L 620 420 A 180 180 0 0 1 980 420 L 980 720 Z" fill="#7c2d12" stroke="#fef3c7" stroke-width="10"/>
+              <path d="M 685 690 L 685 495 A 115 115 0 0 1 915 495 L 915 690 Z" fill="#1c0a00"/>
+              <ellipse cx="800" cy="645" rx="85" ry="45" fill="#f97316" class="animate-flame"/>
+              <ellipse cx="800" cy="655" rx="52" ry="30" fill="#fde047" class="animate-flame"/>
+              <rect x="0" y="720" width="1600" height="180" fill="#5c280e"/>
+              ${Array.from({ length: 16 }, (_, i) => `<rect x="${i * 100}" y="730" width="94" height="75" rx="10" fill="${i % 2 === 0 ? '#d97706' : '#fef3c7'}" opacity="0.22"/>`).join('')}
+              ${fairyLights}
+            </svg>
+          `;
+
+        default:
+          return `
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="r6Sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#020617"/>
+                  <stop offset="50%" stop-color="#0f2547"/>
+                  <stop offset="100%" stop-color="#1e1b4b"/>
+                </linearGradient>
+              </defs>
+              <rect width="1600" height="900" fill="url(#r6Sky)"/>
+              <path d="M -50 260 Q 400 70, 820 220 T 1650 150 L 1650 380 Q 1100 300, 760 360 T -50 320 Z" fill="#10b981" opacity="0.34" class="animate-aurora"/>
+              <path d="M -50 330 Q 460 190, 940 310 T 1650 230 L 1650 450 L -50 450 Z" fill="#38bdf8" opacity="0.24" class="animate-aurora"/>
+              ${Array.from({ length: 36 }, (_, i) => {
+                const sx = (i * 137) % 1560 + 20;
+                const sy = (i * 83) % 440 + 20;
+                return `<circle cx="${sx}" cy="${sy}" r="${(i % 3) + 1.5}" fill="#fef9c3" class="animate-twinkle" style="animation-delay:${i * 0.15}s"/>`;
+              }).join('')}
+              <circle cx="1320" cy="175" r="72" fill="#fef9c3" opacity="0.9"/>
+              <polygon points="0,0 130,0 45,900 0,900" fill="#3b1d0c"/>
+              <polygon points="1600,0 1470,0 1555,900 1600,900" fill="#3b1d0c"/>
+              <g transform="translate(520, 490) scale(2.4)" opacity="0.42">
+                ${motifSleigh()}
+              </g>
+              <rect x="0" y="725" width="1600" height="175" fill="#e0f2fe" opacity="0.16"/>
+              <path d="M 0 740 Q 400 700, 800 735 T 1600 720 L 1600 900 L 0 900 Z" fill="#1e293b"/>
+              ${fairyLights}
+            </svg>
+          `;
+      }
+    }
+
+    /* =========================================================================
+       5. DONNÉES COMPLÈTES DU JEU : 4 NIVEAUX × 4 ÉNIGMES = 16 DÉFIS RIGOUREUX
+       ========================================================================= */
+    const ROOMS_DATA = [
+      // -----------------------------------------------------------------------
+      // NIVEAU 1 : L'Atelier des Frises de Papier Cadeau — Code : 3 - 6 - 2 - 8
+      // -----------------------------------------------------------------------
+      {
+        id: 1,
+        title: "L'Atelier des Frises",
+        subtitle: "Semaine 15 • Niveau 1 sur 4 • Papiers cadeaux & rubans",
+        story: "Le lutin farceur Flocon a mélangé les patrons de frises ! Résous les 4 défis pour découvrir le code du coffre doré.",
+        code: [3, 6, 2, 8],
+        keyName: "Clé du Ruban d'Or",
+        doorTitle: "Porte de la Salle des Horloges",
+        puzzles: [
+          {
+            id: '1-1',
+            position: 1,
+            digit: 3,
+            type: 'mcq',
+            typeLabel: 'Choix multiple',
+            concept: 'Symétrie par réflexion',
+            title: 'Le Papier Cadeau Miroir',
+            icon: '🎀',
+            prompt: "Pour poursuivre cette frise de papier cadeau par <strong>réflexion</strong> par rapport à l'axe rouge, quel motif dois-tu placer à droite ?",
+            visualHTML: () => `
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 flex justify-center">
+                <svg viewBox="0 0 220 110" class="w-full max-w-[290px]">
+                  <rect x="5" y="5" width="100" height="100" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+                  <g transform="translate(5,5)">${motifCandyCane()}</g>
+                  <rect x="115" y="5" width="100" height="100" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
+                  <text x="165" y="65" text-anchor="middle" font-family="Fredoka" font-size="38" fill="#b45309">?</text>
+                  <line x1="110" y1="0" x2="110" y2="110" stroke="#dc2626" stroke-width="4" stroke-dasharray="7 5"/>
+                  <text x="110" y="14" text-anchor="middle" font-family="Nunito" font-size="10" font-weight="900" fill="#dc2626">AXE</text>
+                </svg>
+              </div>
+            `,
+            options: [
+              { id: 'A', label: 'Motif A', svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">${motifCandyCane()}</svg>` },
+              { id: 'B', label: 'Motif B', svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">${motifCandyCane('translate(100,0) scale(-1,1)')}</svg>` },
+              { id: 'C', label: 'Motif C', svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">${motifCandyCane('translate(0,100) scale(1,-1)')}</svg>` },
+              { id: 'D', label: 'Motif D', svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">${motifCandyCane('rotate(90 50 50)')}</svg>` }
+            ],
+            correct: 'B',
+            hint: "Observe bien : dans une réflexion verticale (comme un miroir), ce qui est près de l'axe reste près de l'axe ! La canne penchée vers la droite doit maintenant pencher vers la gauche, et l'étoile se retrouve en haut à droite."
+          },
+          {
+            id: '1-2',
+            position: 2,
+            digit: 6,
+            type: 'grid-reflect',
+            typeLabel: 'Image symétrique',
+            concept: 'Compléter une image par réflexion',
+            title: 'Le Beau Sapin Symétrique',
+            icon: '🎄',
+            prompt: "Complète ce beau <strong>sapin de Noël</strong> par réflexion ! Clique sur les cases blanches à droite de l'axe rouge pour créer le miroir exact de la moitié gauche.",
+            axis: 'vertical',
+            rows: 5,
+            cols: 8,
+            fixedCells: ['0-3', '1-2', '1-3', '2-1', '2-2', '2-3', '3-0', '3-1', '3-2', '3-3', '4-3'],
+            expectedCells: ['0-4', '1-5', '1-4', '2-6', '2-5', '2-4', '3-7', '3-6', '3-5', '3-4', '4-4'],
+            cellColor: '#16a34a',
+            rowColors: ['#eab308', '#16a34a', '#15803d', '#166534', '#92400e'],
+            rowIcons: ['★', '✦', '✦', '✦', '▪'],
+            hint: "Compte combien de cases sont colorées à gauche de l'axe rouge sur chaque rangée (1 case sur la 1re rangée, 2 sur la 2e, 3 sur la 3e, 4 sur la 4e et 1 pour le tronc) et reproduis-les en miroir à droite !"
+          },
+          {
+            id: '1-3',
+            position: 3,
+            digit: 2,
+            type: 'match',
+            typeLabel: 'Associer / Jumeler',
+            concept: 'Estimer le temps',
+            title: 'Chrono des Lutins',
+            icon: '⏱️',
+            prompt: "Associe chaque tâche de la fabrique à l'<strong>estimation de temps</strong> la plus réaliste. Clique sur une tâche à gauche, puis sur sa durée à droite.",
+            pairs: [
+              { id: 'p1', left: '🎀 Nouer une boucle sur un cadeau', right: '15 secondes' },
+              { id: 'p2', left: '🎁 Emballer 5 cadeaux avec soin', right: '10 minutes' },
+              { id: 'p3', left: '🧝 Une journée de travail des lutins', right: '8 heures' },
+              { id: 'p4', left: '🛷 Construire un grand traîneau en bois', right: '4 jours' }
+            ],
+            hint: "Pense à la durée réelle : nouer une boucle prend quelques secondes, emballer 5 cadeaux prend des minutes, travailler une journée prend des heures et bâtir un traîneau prend plusieurs jours !"
+          },
+          {
+            id: '1-4',
+            position: 4,
+            digit: 8,
+            type: 'problem',
+            typeLabel: 'Calcul de durée',
+            concept: 'Mesurer le temps (horloges et ligne du temps)',
+            title: "L'Emballage de Léo",
+            icon: '📦',
+            prompt: "Le lutin Léo commence à emballer des cadeaux à <strong>9 h 15</strong> et termine à <strong>9 h 45</strong>.<br/>Aide-toi des horloges et de la <strong>ligne du temps</strong> : combien de <strong>minutes</strong> a-t-il travaillé ?",
+            visualHTML: () => `
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 space-y-3">
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                  ${renderClockSVG(9, 15, 120, 'Début : 9 h 15')}
+                  <div class="text-3xl font-display text-amber-700">➜</div>
+                  ${renderClockSVG(9, 45, 120, 'Fin : 9 h 45')}
+                </div>
+                ${renderGraduatedTimelineSVG(
+                  "Ligne du temps graduée (bonds de 15 minutes)",
+                  [
+                    { label: '9 h 00' },
+                    { label: '9 h 15', highlight: 'start' },
+                    { label: '9 h 30' },
+                    { label: '9 h 45', highlight: 'end' },
+                    { label: '10 h 00' }
+                  ],
+                  [
+                    { fromIdx: 1, toIdx: 2, label: '+ 15 min', color: '#dc2626' },
+                    { fromIdx: 2, toIdx: 3, label: '+ 15 min', color: '#16a34a' }
+                  ]
+                )}
+              </div>
+            `,
+            unitLabel: 'minutes',
+            correct: 30,
+            hint: "Regarde les deux bonds sur la ligne du temps : de 9 h 15 à 9 h 30, il y a 15 minutes, puis de 9 h 30 à 9 h 45, encore 15 minutes. Additionne : 15 + 15 !"
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // NIVEAU 2 : La Salle des Horloges des Lutins — Code : 5 - 1 - 9 - 4
+      // -----------------------------------------------------------------------
+      {
+        id: 2,
+        title: "La Salle des Horloges",
+        subtitle: "Semaine 15 • Niveau 2 sur 4 • Coucous & engrenages",
+        story: "Toutes les horloges de l'atelier sonnent en même temps ! Maîtrise la lecture de l'heure et les durées pour ouvrir le 2e coffre.",
+        code: [5, 1, 9, 4],
+        keyName: "Clé de l'Engrenage Doré",
+        doorTitle: "Porte de la Galerie de Pain d'Épices",
+        puzzles: [
+          {
+            id: '2-1',
+            position: 1,
+            digit: 5,
+            type: 'mcq',
+            typeLabel: 'Choix multiple',
+            concept: "Lire l'heure (horloge)",
+            title: "L'Horloge du Chocolat Chaud",
+            icon: '🕰️',
+            prompt: "L'horloge coucou sonne pour annoncer la pause chocolat chaud ! <strong>Quelle heure exacte</strong> indique-t-elle ?",
+            visualHTML: () => `
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex justify-center">
+                ${renderClockSVG(3, 40, 195, 'Aiguille rouge = heures • Bleue = minutes')}
+              </div>
+            `,
+            options: [
+              { id: 'A', label: '4 h 40' },
+              { id: 'B', label: '3 h 40' },
+              { id: 'C', label: '8 h 15' },
+              { id: 'D', label: '3 h 08' }
+            ],
+            correct: 'B',
+            hint: "La petite aiguille rouge est entre le 3 et le 4 (il n'est pas encore 4 h !). La grande aiguille bleue pointe sur le 8, ce qui vaut 8 × 5 = 40 minutes."
+          },
+          {
+            id: '2-2',
+            position: 2,
+            digit: 1,
+            type: 'clock-set',
+            typeLabel: 'Horloge interactive',
+            concept: "Représenter l'heure",
+            title: "Le Four à Biscuits",
+            icon: '⏰',
+            prompt: "Le four magique doit s'arrêter exactement à <strong>7 h 25</strong>. Aide-toi de la ligne des minutes et règle les aiguilles sur <strong>7 h 25</strong> !",
+            visualHTML: () => renderGraduatedTimelineSVG(
+              "Repère des minutes (bonds de 5 min sur le cadran)",
+              [
+                { label: '0 min (12)' },
+                { label: '5 (1)' },
+                { label: '10 (2)' },
+                { label: '15 (3)' },
+                { label: '20 (4)' },
+                { label: '25 (5)', highlight: 'end' },
+                { label: '30 (6)' }
+              ],
+              [
+                { fromIdx: 0, toIdx: 5, label: '25 min', color: '#2563eb' }
+              ]
+            ),
+            startHour: 12,
+            startMinute: 0,
+            targetHour: 7,
+            targetMinute: 25,
+            hint: "Place la petite aiguille rouge juste après le 7, et la grande aiguille bleue sur le 5 (car 5 × 5 = 25 minutes)."
+          },
+          {
+            id: '2-3',
+            position: 3,
+            digit: 9,
+            type: 'drag-match',
+            typeLabel: 'Glisser et déposer',
+            concept: 'Relations entre unités de temps',
+            title: "Les Équivalences d'Horloger",
+            icon: '⚙️',
+            prompt: "Glisse (ou clique pour placer) chaque étiquette dorée devant sa mesure de temps <strong>équivalente</strong>.",
+            slots: [
+              { id: 's1', prompt: '1 minute =', answer: '60 secondes' },
+              { id: 's2', prompt: '1 heure =', answer: '60 minutes' },
+              { id: 's3', prompt: '1 jour =', answer: '24 heures' },
+              { id: 's4', prompt: 'Une demi-heure =', answer: '30 minutes' }
+            ],
+            chips: ['24 heures', '60 secondes', '30 minutes', '60 minutes'],
+            hint: "Rappelle-toi : 1 minute = 60 secondes, 1 heure = 60 minutes (donc la moitié = 30 minutes) et 1 jour = 24 heures."
+          },
+          {
+            id: '2-4',
+            position: 4,
+            digit: 4,
+            type: 'problem',
+            typeLabel: 'Calcul de durée',
+            concept: 'Mesurer une durée (horloges et ligne du temps)',
+            title: "Réparation du Coucou",
+            icon: '🔧',
+            prompt: "Le lutin horloger commence à réparer une horloge à <strong>10 h 15</strong> et termine à <strong>11 h 00</strong>.<br/>Utilise les horloges et la <strong>ligne du temps</strong> : combien de <strong>minutes</strong> a duré la réparation ?",
+            visualHTML: () => `
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 space-y-3">
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                  ${renderClockSVG(10, 15, 120, 'Début : 10 h 15')}
+                  <div class="text-3xl font-display text-amber-700">➜</div>
+                  ${renderClockSVG(11, 0, 120, 'Fin : 11 h 00')}
+                </div>
+                ${renderGraduatedTimelineSVG(
+                  "Ligne du temps graduée (bonds de 15 minutes)",
+                  [
+                    { label: '10 h 00' },
+                    { label: '10 h 15', highlight: 'start' },
+                    { label: '10 h 30' },
+                    { label: '10 h 45' },
+                    { label: '11 h 00', highlight: 'end' }
+                  ],
+                  [
+                    { fromIdx: 1, toIdx: 2, label: '+ 15 min', color: '#dc2626' },
+                    { fromIdx: 2, toIdx: 3, label: '+ 15 min', color: '#d97706' },
+                    { fromIdx: 3, toIdx: 4, label: '+ 15 min', color: '#16a34a' }
+                  ]
+                )}
+              </div>
+            `,
+            unitLabel: 'minutes',
+            correct: 45,
+            hint: "Compte les 3 bonds de 15 minutes sur la ligne du temps entre 10 h 15 et 11 h 00 : 15 + 15 + 15 !"
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // NIVEAU 3 : La Galerie de Pain d'Épices — Code : 7 - 2 - 4 - 6
+      // -----------------------------------------------------------------------
+      {
+        id: 3,
+        title: "Galerie de Pain d'Épices",
+        subtitle: "Semaine 15 • Niveau 3 sur 4 • Symétrie & biscuits",
+        story: "Quelle odeur de cannelle ! Observe bien les axes de symétrie et les minuteurs pour ouvrir le coffre sucré.",
+        code: [7, 2, 4, 6],
+        keyName: "Clé de Sucre d'Orge",
+        doorTitle: "Porte du Hangar du Grand Traîneau",
+        puzzles: [
+          {
+            id: '3-1',
+            position: 1,
+            digit: 7,
+            type: 'mcq',
+            typeLabel: 'Choix multiple',
+            concept: 'Dallages par réflexion',
+            title: "Le Vrai Dallage de Biscuits",
+            icon: '🍪',
+            prompt: "Lequel de ces 4 panneaux montre un véritable <strong>dallage symétrique obtenu par réflexion</strong> par rapport aux deux axes rouges ?",
+            visualHTML: () => `<p class="text-sm text-amber-900 bg-amber-100 rounded-xl px-4 py-2 text-center font-bold">Observe bien comment les 4 carreaux se réfléchissent en miroir de chaque côté des axes rouge vertical et horizontal !</p>`,
+            options: [
+              {
+                id: 'A',
+                label: 'Panneau A',
+                svg: `<svg viewBox="0 0 200 200" class="w-28 h-28 mx-auto rounded-lg border-2 border-amber-800">
+                  <g transform="translate(0,0)">${motifGingerbreadTile('TL')}</g>
+                  <g transform="translate(100,0)">${motifGingerbreadTile('TR')}</g>
+                  <g transform="translate(0,100)">${motifGingerbreadTile('BL')}</g>
+                  <g transform="translate(100,100)">${motifGingerbreadTile('BR')}</g>
+                  <line x1="100" y1="0" x2="100" y2="200" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 4"/>
+                  <line x1="0" y1="100" x2="200" y2="100" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 4"/>
+                </svg>`
+              },
+              {
+                id: 'B',
+                label: 'Panneau B',
+                svg: `<svg viewBox="0 0 200 200" class="w-28 h-28 mx-auto rounded-lg border-2 border-amber-800">
+                  <g transform="translate(0,0)">${motifGingerbreadTile('TL')}</g>
+                  <g transform="translate(100,0)">${motifGingerbreadTile('TL')}</g>
+                  <g transform="translate(0,100)">${motifGingerbreadTile('TL')}</g>
+                  <g transform="translate(100,100)">${motifGingerbreadTile('TL')}</g>
+                  <line x1="100" y1="0" x2="100" y2="200" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 4"/>
+                  <line x1="0" y1="100" x2="200" y2="100" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 4"/>
+                </svg>`
+              },
+              {
+                id: 'C',
+                label: 'Panneau C',
+                svg: `<svg viewBox="0 0 200 200" class="w-28 h-28 mx-auto rounded-lg border-2 border-amber-800 bg-amber-900">
+                  <rect x="0" y="0" width="200" height="200" fill="#b45309"/>
+                  <polygon points="15,85 55,15 88,80" fill="#16a34a" stroke="#fef3c7" stroke-width="3"/>
+                  <rect x="118" y="20" width="58" height="36" rx="6" transform="rotate(14 147 38)" fill="#2563eb" stroke="#fde047" stroke-width="3"/>
+                  <circle cx="38" cy="145" r="24" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+                  <polygon points="122,122 182,136 146,184" fill="#fde047" stroke="#78350f" stroke-width="3"/>
+                  <circle cx="170" cy="175" r="10" fill="#f97316"/>
+                  <line x1="100" y1="0" x2="100" y2="200" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 4"/>
+                  <line x1="0" y1="100" x2="200" y2="100" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 4"/>
+                </svg>`
+              },
+              {
+                id: 'D',
+                label: 'Panneau D',
+                svg: `<svg viewBox="0 0 200 200" class="w-28 h-28 mx-auto rounded-lg border-2 border-amber-800">
+                  <g transform="translate(0,0)">${motifGingerbreadTile('TL')}</g>
+                  <g transform="translate(100,0)">${motifGingerbreadTile('BL')}</g>
+                  <g transform="translate(0,100)">${motifGingerbreadTile('TR')}</g>
+                  <g transform="translate(100,100)">${motifGingerbreadTile('TL')}</g>
+                  <line x1="100" y1="0" x2="100" y2="200" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 4"/>
+                  <line x1="0" y1="100" x2="200" y2="100" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 4"/>
+                </svg>`
+              }
+            ],
+            correct: 'A',
+            hint: "Observe bien les axes rouges : dans une vraie réflexion, les formes de gauche et de droite sont identiques en miroir (et celles du haut et du bas aussi). Regarde les rubans blancs et les pastilles rouges qui se rejoignent parfaitement !"
+          },
+          {
+            id: '3-2',
+            position: 2,
+            digit: 2,
+            type: 'mcq',
+            typeLabel: 'Choix multiple',
+            concept: "Repérer l'axe de réflexion",
+            title: "La Frise des Traîneaux",
+            icon: '🛷',
+            prompt: "Ces deux traîneaux forment une image symétrique par réflexion. Quelle ligne pointillée est le véritable <strong>axe de réflexion</strong> entre eux ?",
+            visualHTML: () => `
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 flex justify-center">
+                <svg viewBox="0 0 260 125" class="w-full max-w-[340px]">
+                  <rect x="8" y="14" width="244" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+                  <g transform="translate(22, 12)">${motifSleigh()}</g>
+                  <g transform="translate(138, 12)">${motifSleigh('translate(100,0) scale(-1,1)')}</g>
+                  <line x1="72" y1="6" x2="72" y2="118" stroke="#2563eb" stroke-width="3" stroke-dasharray="5 4"/>
+                  <circle cx="72" cy="14" r="10" fill="#2563eb"/><text x="72" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">1</text>
+                  <line x1="130" y1="6" x2="130" y2="118" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="6 4"/>
+                  <circle cx="130" cy="14" r="10" fill="#dc2626"/><text x="130" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">2</text>
+                  <line x1="10" y1="64" x2="250" y2="64" stroke="#16a34a" stroke-width="3" stroke-dasharray="5 4"/>
+                  <circle cx="242" cy="64" r="10" fill="#16a34a"/><text x="242" y="68" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">3</text>
+                  <line x1="30" y1="112" x2="230" y2="18" stroke="#9333ea" stroke-width="3" stroke-dasharray="5 4"/>
+                  <circle cx="222" cy="24" r="10" fill="#9333ea"/><text x="222" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">4</text>
+                </svg>
+              </div>
+            `,
+            options: [
+              { id: '1', label: 'Ligne 1 (bleue)' },
+              { id: '2', label: 'Ligne 2 (rouge)' },
+              { id: '3', label: 'Ligne 3 (verte)' },
+              { id: '4', label: 'Ligne 4 (mauve)' }
+            ],
+            correct: '2',
+            hint: "Si tu plies l'image le long du véritable axe de réflexion, les deux traîneaux doivent se superposer parfaitement. Regarde la ligne qui passe exactement au milieu entre leurs pointes !"
+          },
+          {
+            id: '3-3',
+            position: 3,
+            digit: 4,
+            type: 'drag-match',
+            typeLabel: 'Glisser et déposer',
+            concept: 'Comparer des unités de temps',
+            title: "Ordre des Minuteurs",
+            icon: '⏳',
+            prompt: "Classe ces 4 durées de cuisson en <strong>ordre croissant</strong> : de la plus courte (1re) à la plus longue (4e).",
+            slots: [
+              { id: 'o1', prompt: '1re (la plus courte)', answer: '30 secondes' },
+              { id: 'o2', prompt: '2e durée', answer: '2 minutes' },
+              { id: 'o3', prompt: '3e durée', answer: '30 minutes' },
+              { id: 'o4', prompt: '4e (la plus longue)', answer: '1 heure' }
+            ],
+            chips: ['1 heure', '30 secondes', '30 minutes', '2 minutes'],
+            hint: "Rappelle-toi : les secondes sont plus courtes que les minutes, et 1 heure vaut 60 minutes (c'est donc plus long que 30 minutes !)."
+          },
+          {
+            id: '3-4',
+            position: 4,
+            digit: 6,
+            type: 'grid-reflect',
+            typeLabel: 'Image symétrique',
+            concept: 'Compléter une image par réflexion',
+            title: "Le Glaçage du Biscuit Cœur",
+            icon: '❤️',
+            prompt: "Décore ce biscuit de Noël en <strong>complétant la moitié droite du cœur</strong> par réflexion par rapport à l'axe vertical rouge !",
+            axis: 'vertical',
+            rows: 5,
+            cols: 6,
+            fixedCells: ['0-1', '1-0', '1-1', '1-2', '2-0', '2-1', '2-2', '3-1', '3-2', '4-2'],
+            expectedCells: ['0-4', '1-5', '1-4', '1-3', '2-5', '2-4', '2-3', '3-4', '3-3', '4-3'],
+            cellColor: '#dc2626',
+            rowIcons: ['♥', '♥', '♥', '♥', '♥'],
+            hint: "Observe la distance entre chaque case rouge et l'axe vertical au milieu ! Par exemple, sur la 1re rangée, la case rouge est à 2 carrés à gauche de l'axe, donc son miroir est à 2 carrés à droite."
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // NIVEAU 4 : Le Hangar du Grand Traîneau (FINALE) — Code : 6 - 3 - 8 - 1
+      // -----------------------------------------------------------------------
+      {
+        id: 4,
+        title: "Hangar du Grand Traîneau",
+        subtitle: "Semaine 15 • Niveau 4 sur 4 • Décollage imminent !",
+        story: "Dernière étape ! Rassemble la 4e et dernière clé pour déverrouiller la Grande Porte Étoilée et permettre au Père Noël de s'envoler !",
+        code: [6, 3, 8, 1],
+        keyName: "Clé du Grand Traîneau",
+        doorTitle: "LA GRANDE PORTE ÉTOILÉE DE NOËL",
+        isFinalRoom: true,
+        puzzles: [
+          {
+            id: '4-1',
+            position: 1,
+            digit: 6,
+            type: 'grid-reflect',
+            typeLabel: 'Image symétrique',
+            concept: 'Compléter une image par réflexion horizontale',
+            title: "Le Flocon de Neige Symétrique",
+            icon: '❄️',
+            prompt: "Complète ce beau <strong>flocon de neige</strong> par <strong>réflexion horizontale</strong> (de haut en bas) ! Clique sur les cases sous l'axe rouge pour créer le miroir exact du haut.",
+            axis: 'horizontal',
+            rows: 6,
+            cols: 5,
+            fixedCells: ['0-2', '1-0', '1-2', '1-4', '2-1', '2-2', '2-3'],
+            expectedCells: ['5-2', '4-0', '4-2', '4-4', '3-1', '3-2', '3-3'],
+            cellColor: '#0284c7',
+            rowIcons: ['❄', '❄', '❄', '❄', '❄', '❄'],
+            hint: "Compte combien de rangées séparent chaque case bleue de l'axe rouge horizontal ! Les 3 cases juste au-dessus de l'axe ont leur reflet juste en dessous, dans les mêmes colonnes."
+          },
+          {
+            id: '4-2',
+            position: 2,
+            digit: 3,
+            type: 'match',
+            typeLabel: 'Associer / Jumeler',
+            concept: "Lire l'heure avec précision",
+            title: "Les Horloges de Vol",
+            icon: '🛫',
+            prompt: "Associe chaque <strong>horloge analogique</strong> du tableau de bord à son heure numérique exacte.",
+            pairs: [
+              { id: 'f1', leftHTML: renderClockSVG(4, 20, 88), right: '4 h 20' },
+              { id: 'f2', leftHTML: renderClockSVG(11, 5, 88), right: '11 h 05' },
+              { id: 'f3', leftHTML: renderClockSVG(6, 35, 88), right: '6 h 35' },
+              { id: 'f4', leftHTML: renderClockSVG(1, 45, 88), right: '1 h 45' }
+            ],
+            hint: "Lis d'abord la petite aiguille rouge (l'heure qu'elle vient de dépasser), puis compte par bonds de 5 pour la grande aiguille bleue (les minutes) !"
+          },
+          {
+            id: '4-3',
+            position: 3,
+            digit: 8,
+            type: 'mcq',
+            typeLabel: 'Choix multiple',
+            concept: 'Réflexion horizontale',
+            title: "Le Reflet du Petit Train",
+            icon: '🚂',
+            prompt: "Quel motif complète correctement cette image par <strong>réflexion horizontale</strong> (de haut en bas) par rapport à l'axe rouge ?",
+            visualHTML: () => `
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 flex justify-center">
+                <svg viewBox="0 0 120 210" class="w-32 h-auto">
+                  <rect x="10" y="5" width="100" height="92" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+                  <g transform="translate(10,5)">${motifToyTrain()}</g>
+                  <line x1="0" y1="105" x2="120" y2="105" stroke="#dc2626" stroke-width="4" stroke-dasharray="7 5"/>
+                  <rect x="10" y="113" width="100" height="92" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
+                  <text x="60" y="170" text-anchor="middle" font-family="Fredoka" font-size="36" fill="#b45309">?</text>
+                </svg>
+              </div>
+            `,
+            options: [
+              { id: 'A', label: 'Train A', svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">${motifToyTrain('translate(0,100) scale(1,-1)')}</svg>` },
+              { id: 'B', label: 'Train B', svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">${motifToyTrain('rotate(180 50 50)')}</svg>` },
+              { id: 'C', label: 'Train C', svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">${motifToyTrain()}</svg>` },
+              { id: 'D', label: 'Train D', svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">${motifToyTrain('translate(100,0) scale(-1,1)')}</svg>` }
+            ],
+            correct: 'A',
+            hint: "Dans une réflexion de haut en bas, les roues qui touchent l'axe restent tout près de l'axe (en haut de l'image miroir), la cheminée reste du côté GAUCHE et la cabine rouge reste à DROITE !"
+          },
+          {
+            id: '4-4',
+            position: 4,
+            digit: 1,
+            type: 'clock-set',
+            typeLabel: 'Calcul avec horloge',
+            concept: "Calculer l'heure d'arrivée (ligne du temps et horloge)",
+            title: "Le Décollage du Traîneau",
+            icon: '🛷',
+            prompt: "Le traîneau décolle à <strong>2 h 15</strong> et vole pendant <strong>1 heure et 30 minutes</strong>.<br/>Aide-toi de la <strong>ligne du temps</strong> et règle l'horloge sur l'<strong>heure d'arrivée</strong> !",
+            visualHTML: () => `
+              <div class="w-full space-y-3">
+                <div class="flex justify-center">
+                  ${renderClockSVG(2, 15, 118, 'Départ : 2 h 15')}
+                </div>
+                ${renderGraduatedTimelineSVG(
+                  "Ligne du temps graduée (bonds de 30 minutes)",
+                  [
+                    { label: '2 h 15', highlight: 'start' },
+                    { label: '2 h 45' },
+                    { label: '3 h 15', highlight: 'mid' },
+                    { label: '?', highlight: 'end' },
+                    { label: '4 h 15' }
+                  ],
+                  [
+                    { fromIdx: 0, toIdx: 2, label: '+ 1 heure', color: '#dc2626' },
+                    { fromIdx: 2, toIdx: 3, label: '+ 30 min', color: '#16a34a' }
+                  ]
+                )}
+              </div>
+            `,
+            startHour: 2,
+            startMinute: 15,
+            targetHour: 3,
+            targetMinute: 45,
+            hint: "Suis les bonds sur la ligne du temps : 2 h 15 + 1 heure = 3 h 15. Ajoute ensuite 30 minutes : 15 + 30 = 45 minutes. L'heure d'arrivée est donc 3 h 45 !"
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       6. GESTION D'ÉTAT CENTRALISÉE & INFAILLIBLE
+       ========================================================================= */
+    const gameState = {
+      screen: 'intro', // 'intro' | 'room' | 'victory'
+      currentRoomIndex: 0, // 0..3
+      unlockedRoomIndex: 0, // 0..3
+      solvedPuzzles: {}, // { '1-1': true, ... }
+      openedChests: {}, // { 1: true, ... }
+      collectedKeys: [], // [1, 2, ...]
+      activeModal: null, // { type: 'puzzle' | 'chest' | 'map' | 'door', ... }
+      isTransitioning: false,
+      confirmingReset: false,
+      attemptsCount: 0,
+      startTime: null
+    };
+
+    function getCurrentRoom() {
+      return ROOMS_DATA[gameState.currentRoomIndex];
+    }
+
+    function getRoomDiscoveredCode(room) {
+      return room.puzzles.map((p) => (gameState.solvedPuzzles[p.id] ? p.digit : null));
+    }
+
+    function isRoomAllPuzzlesSolved(room) {
+      return room.puzzles.every((p) => !!gameState.solvedPuzzles[p.id]);
+    }
+
+    function hasKeyForRoom(roomId) {
+      return gameState.collectedKeys.includes(roomId);
+    }
+
+    function getTotalSolvedCount() {
+      return Object.keys(gameState.solvedPuzzles).length;
+    }
+
+    /* =========================================================================
+       7. EFFETS VISUELS (CONFETTIS, ÉTINCELLES & TOASTS)
+       ========================================================================= */
+    function launchConfetti(count = 42) {
+      const fx = document.getElementById('fx-root');
+      if (!fx) return;
+      const colors = ['#fde047', '#ef4444', '#22c55e', '#38bdf8', '#f97316', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        const tx = (Math.random() - 0.5) * window.innerWidth * 0.85;
+        const ty = (Math.random() - 0.65) * window.innerHeight * 0.75;
+        el.className = 'magic-particle';
+        el.style.setProperty('--tx', `${tx.toFixed(0)}px`);
+        el.style.setProperty('--ty', `${ty.toFixed(0)}px`);
+        el.style.width = `${Math.random() * 10 + 7}px`;
+        el.style.height = `${Math.random() * 10 + 7}px`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.borderRadius = i % 3 === 0 ? '50%' : '2px';
+        fx.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+    }
+
+    function showToast(message, variant = 'success') {
+      const fx = document.getElementById('fx-root');
+      if (!fx) return;
+      const toast = document.createElement('div');
+      const bg = variant === 'success'
+        ? 'bg-emerald-700 border-emerald-300 text-white'
+        : variant === 'gold'
+        ? 'bg-amber-600 border-yellow-200 text-white'
+        : 'bg-red-700 border-red-300 text-white';
+      toast.className = `pointer-events-auto fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-2xl border-2 font-display text-base sm:text-lg shadow-2xl animate-pop text-center max-w-[92vw] ${bg}`;
+      toast.innerHTML = message;
+      fx.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 16px)';
+        setTimeout(() => toast.remove(), 420);
+      }, 2700);
+    }
+
+    /* =========================================================================
+       8. RENDU DES ÉCRANS PRINCIPAUX (ACCUEIL, PIÈCE, VICTOIRE)
+       ========================================================================= */
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      if (!root) return;
+      if (gameState.screen === 'intro') {
+        root.innerHTML = renderIntroScreen();
+      } else if (gameState.screen === 'room') {
+        root.innerHTML = renderRoomScreen();
+      } else if (gameState.screen === 'victory') {
+        root.innerHTML = renderVictoryScreen();
+      }
+    }
+
+    function renderIntroScreen() {
+      return `
+        <div class="relative flex-1 flex items-center justify-center p-4 sm:p-8 overflow-hidden">
+          <div class="fixed inset-0 -z-10">
+            ${renderRoomBackdropSVG(6)}
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-900/45 to-slate-950/80"></div>
+          </div>
+
+          <div class="wood-panel max-w-3xl w-full rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden animate-pop">
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-red-700/90 border-2 border-amber-300 text-amber-100 text-xs sm:text-sm font-extrabold tracking-wider uppercase mb-4 shadow-lg">
+              <span>🎄</span> Activité interactive • Jeu d'évasion Semaine 15 • 4e année <span>🎄</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-300 to-amber-500 drop-shadow-md leading-tight mb-3">
+              La Grande Évasion de la Fabrique du Père Noël
+            </h1>
+
+            <p class="text-amber-100/95 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-6">
+              Oh non ! Le lutin farceur <strong class="text-yellow-300">Flocon</strong> a verrouillé les <strong>4 salles</strong> de la fabrique de jouets juste avant le départ du traîneau !
+              Résous les <strong class="text-emerald-300">16 énigmes mathématiques</strong> (symétrie, frises, horloges et lignes du temps) pour trouver les codes secrets des coffres et récupérer les <strong class="text-yellow-300">4 clés magiques</strong> !
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7 text-left">
+              <div class="bg-amber-950/70 border-2 border-amber-500/40 rounded-2xl p-3.5 flex items-start gap-3">
+                <div class="text-2xl">🧩</div>
+                <div>
+                  <div class="font-display text-amber-300 text-sm">1. Résous 4 énigmes</div>
+                  <div class="text-xs text-amber-100/80">Chaque énigme révèle 1 chiffre du code et sa position exacte.</div>
+                </div>
+              </div>
+              <div class="bg-amber-950/70 border-2 border-amber-500/40 rounded-2xl p-3.5 flex items-start gap-3">
+                <div class="text-2xl">🧰</div>
+                <div>
+                  <div class="font-display text-amber-300 text-sm">2. Ouvre le coffre</div>
+                  <div class="text-xs text-amber-100/80">Entre le code à 4 chiffres pour libérer la clé de la pièce.</div>
+                </div>
+              </div>
+              <div class="bg-amber-950/70 border-2 border-amber-500/40 rounded-2xl p-3.5 flex items-start gap-3">
+                <div class="text-2xl">🚪</div>
+                <div>
+                  <div class="font-display text-amber-300 text-sm">3. Franchis la porte</div>
+                  <div class="text-xs text-amber-100/80">Collecte les 4 clés pour ouvrir la Grande Porte Étoilée !</div>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="startGame()" class="btn-cartoon btn-gold px-8 py-4 text-xl sm:text-2xl font-bold inline-flex items-center gap-3 animate-glow">
+              <span>🗝️</span> Commencer l'aventure ! <span>✨</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ÉCRAN PRINCIPAL D'UNE PIÈCE — ARCHITECTURE CSS GRID / FLEXBOX STRUCTURÉE
+     */
+    function renderRoomScreen() {
+      const room = getCurrentRoom();
+      const digits = getRoomDiscoveredCode(room);
+      const allSolved = isRoomAllPuzzlesSolved(room);
+      const chestOpened = !!gameState.openedChests[room.id];
+      const hasKey = hasKeyForRoom(room.id);
+      const totalRooms = ROOMS_DATA.length;
+      const isFinalReady = room.isFinalRoom && gameState.collectedKeys.length === totalRooms;
+      const doorUnlocked = room.isFinalRoom ? isFinalReady : hasKey;
+
+      const ordLabels = ['1er', '2e', '3e', '4e'];
+
+      return `
+        <div class="relative flex-1 flex flex-col min-h-screen overflow-x-hidden">
+          <!-- Arrière-plan SVG immersif unique à la pièce -->
+          <div class="fixed inset-0 -z-10">
+            ${renderRoomBackdropSVG(room.id)}
+            <div class="absolute inset-0 bg-slate-950/35"></div>
+          </div>
+
+          <!-- BARRE SUPÉRIEURE (HUD PERMANENT : TITRE, CODE SECRET & CLÉS) -->
+          <header class="wood-panel sticky top-0 z-30 border-t-0 border-x-0 px-3 sm:px-6 py-2.5">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              <!-- Bloc Gauche : Plan & Titre du niveau -->
+              <div class="flex items-center gap-2.5">
+                <button onclick="openMapModal()" class="btn-cartoon btn-wood px-3 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5" title="Ouvrir le plan de la fabrique">
+                  <span>🗺️</span><span class="hidden sm:inline">Plan</span>
+                </button>
+                <div>
+                  <h2 class="text-base sm:text-xl font-display font-bold text-yellow-300 leading-tight">${room.title}</h2>
+                  <div class="text-[11px] sm:text-xs text-amber-200/85 font-bold">${room.subtitle}</div>
+                </div>
+              </div>
+
+              <!-- Bloc Centre : AFFICHAGE PERMANENT DU CODE SECRET AVEC POSITIONS EXACTES -->
+              <div class="flex items-center gap-2 bg-black/45 border-2 border-amber-400/70 rounded-2xl px-3 py-1.5 shadow-inner">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-200 hidden md:inline">🔐 Code du coffre :</span>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                  ${digits.map((d, idx) => `
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-extrabold text-amber-300 leading-none mb-0.5">${ordLabels[idx]}</span>
+                      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center font-display text-lg sm:text-xl font-bold border-2 transition-all ${
+                        d !== null
+                          ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-amber-950 border-yellow-100 shadow-md scale-105'
+                          : 'bg-amber-950/80 text-amber-400/50 border-amber-700/60'
+                      }">
+                        ${d !== null ? d : '_'}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Bloc Droite : Trousseau des 4 clés + Son -->
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 bg-black/45 border-2 border-amber-500/50 rounded-xl px-2.5 py-1.5" title="Clés magiques récoltées">
+                  <span class="text-xs font-extrabold text-amber-200 mr-1 hidden lg:inline">Clés :</span>
+                  ${ROOMS_DATA.map((r) => {
+                    const owned = hasKeyForRoom(r.id);
+                    return `
+                      <span class="w-6 h-6 rounded-full flex items-center justify-center text-sm transition-all ${
+                        owned ? 'bg-amber-400 text-amber-950 shadow-sm scale-105' : 'bg-white/10 text-white/30'
+                      }" title="${owned ? r.keyName + ' (Obtenue)' : 'Clé du niveau ' + r.id + ' (Manquante)'}">
+                        ${owned ? '🗝️' : '🔒'}
+                      </span>
+                    `;
+                  }).join('')}
+                  <span class="ml-1 text-xs font-black text-yellow-300">${gameState.collectedKeys.length}/${totalRooms}</span>
+                </div>
+
+                <button onclick="toggleMute()" class="btn-cartoon btn-wood w-9 h-9 flex items-center justify-center text-base" title="Activer/Couper le son">
+                  ${SoundFX.muted ? '🔇' : '🔊'}
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- ESPACE DE JEU STRUCTURÉ (GRID HARMONIEUX PLEIN ÉCRAN) -->
+          <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-between gap-5">
+            <!-- Bandeau narratif -->
+            <div class="bg-amber-950/75 backdrop-blur-md border-2 border-amber-400/50 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+              <p class="text-sm sm:text-base text-amber-50 font-semibold">
+                <span class="text-yellow-300 font-display mr-1">🧝 Indice de la pièce :</span> ${room.story}
+              </p>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-900/80 border border-emerald-400/60 text-emerald-200">
+                Énigmes résolues : ${room.puzzles.filter(p => gameState.solvedPuzzles[p.id]).length} / 4
+              </span>
+            </div>
+
+            <!-- Grille principale : 4 stations d'énigmes à gauche + Coffre & Porte à droite -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch flex-1">
+
+              <!-- COLONNE GAUCHE/CENTRE (8/12) : LES 4 ÉNIGMES DE LA PIÈCE -->
+              <section class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 content-center">
+                ${room.puzzles.map((p, idx) => {
+                  const solved = !!gameState.solvedPuzzles[p.id];
+                  return `
+                    <button onclick="openPuzzleModal('${p.id}')" class="station-card ${solved ? 'solved' : ''} p-4 sm:p-5 text-left flex flex-col justify-between gap-3 group cursor-pointer w-full">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0 border-2 shadow-inner ${
+                            solved
+                              ? 'bg-emerald-500/25 border-emerald-300'
+                              : 'bg-amber-500/25 border-amber-300 group-hover:scale-110 transition-transform'
+                          }">
+                            ${p.icon}
+                          </div>
+                          <div>
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                              <span class="text-[11px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 border border-amber-400/40">
+                                Énigme ${idx + 1}
+                              </span>
+                              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/10 text-amber-100/90">
+                                ${p.typeLabel}
+                              </span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-display font-bold text-white leading-snug">${p.title}</h3>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="text-xs sm:text-sm text-amber-100/80 font-semibold">
+                        📐 Notion : <span class="text-amber-200">${p.concept}</span>
+                      </div>
+
+                      <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                        ${solved ? `
+                          <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-emerald-300">
+                            <span>✅</span> Résolue !
+                          </span>
+                          <span class="px-3 py-1 rounded-xl bg-gradient-to-r from-yellow-300 to-amber-400 text-amber-950 font-display text-sm font-bold shadow">
+                            ${ordLabels[p.position - 1]} chiffre : ${p.digit}
+                          </span>
+                        ` : `
+                          <span class="text-xs font-bold text-amber-300">
+                            Donne le ${ordLabels[p.position - 1]} chiffre du code
+                          </span>
+                          <span class="px-3 py-1 rounded-xl bg-amber-500/30 border border-amber-300/60 text-yellow-200 font-display text-xs sm:text-sm group-hover:bg-amber-400 group-hover:text-amber-950 transition-colors shrink-0">
+                            Ouvrir ➜
+                          </span>
+                        `}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </section>
+
+              <!-- COLONNE DROITE (4/12) : LE COFFRE AU TRÉSOR & LA PORTE MAGIQUE -->
+              <aside class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-4 justify-center">
+
+                <!-- STATION COFFRE AU TRÉSOR -->
+                <div class="station-card ${chestOpened ? 'solved' : allSolved ? 'animate-glow' : ''} p-4 flex-1 flex flex-col items-center justify-between text-center">
+                  <div class="w-full flex items-center justify-between text-xs font-extrabold uppercase tracking-wide mb-1">
+                    <span class="text-amber-300">🧰 Coffre de la pièce</span>
+                    <span class="${chestOpened ? 'text-emerald-300' : allSolved ? 'text-yellow-300' : 'text-amber-200/70'}">
+                      ${chestOpened ? 'Ouvert ✓' : allSolved ? 'Code complet !' : 'Verrouillé'}
+                    </span>
+                  </div>
+
+                  <div class="my-1 ${chestOpened ? 'chest-opened' : ''}">
+                    <svg viewBox="0 0 180 120" class="w-36 h-24 drop-shadow-xl">
+                      ${chestOpened ? `<ellipse cx="90" cy="60" rx="68" ry="42" fill="#fde047" opacity="0.35"/>` : ''}
+                      <rect x="26" y="54" width="128" height="54" rx="10" fill="#78350f" stroke="#f59e0b" stroke-width="4"/>
+                      <rect x="38" y="64" width="104" height="34" rx="4" fill="#5c280c"/>
+                      <rect x="46" y="54" width="12" height="54" fill="#f59e0b"/>
+                      <rect x="122" y="54" width="12" height="54" fill="#f59e0b"/>
+                      <g class="chest-lid-anim">
+                        <path d="M 22 56 C 22 24, 158 24, 158 56 Z" fill="#92400e" stroke="#f59e0b" stroke-width="4"/>
+                        <rect x="46" y="30" width="12" height="26" fill="#f59e0b"/>
+                        <rect x="122" y="30" width="12" height="26" fill="#f59e0b"/>
+                      </g>
+                      <rect x="78" y="48" width="24" height="26" rx="5" fill="${chestOpened ? '#34d399' : '#fde047'}" stroke="#451a03" stroke-width="2.5"/>
+                      <circle cx="90" cy="59" r="3.5" fill="#451a03"/>
+                      <rect x="88" y="61" width="4" height="7" fill="#451a03"/>
+                      ${chestOpened ? `<text x="90" y="34" text-anchor="middle" font-size="24">🗝️</text>` : ''}
+                    </svg>
+                  </div>
+
+                  <button onclick="openChestModal()" class="btn-cartoon ${chestOpened ? 'btn-emerald' : 'btn-gold'} w-full py-2.5 px-4 text-sm sm:text-base font-bold">
+                    ${chestOpened ? `🗝️ ${room.keyName} obtenue !` : '🔐 Entrer le code du coffre'}
+                  </button>
+                </div>
+
+                <!-- STATION PORTE MAGIQUE ANIMÉE -->
+                <div class="station-card ${doorUnlocked ? 'solved animate-glow' : ''} p-4 flex-1 flex flex-col items-center justify-between text-center relative overflow-hidden">
+                  <div class="w-full flex items-center justify-between text-xs font-extrabold uppercase tracking-wide mb-1">
+                    <span class="${room.isFinalRoom ? 'text-yellow-300' : 'text-amber-300'}">
+                      ${room.isFinalRoom ? '✨ Grande Porte Finale' : '🚪 Porte Magique'}
+                    </span>
+                    <span class="${doorUnlocked ? 'text-emerald-300' : 'text-rose-300'}">
+                      ${doorUnlocked ? 'Déverrouillée !' : room.isFinalRoom ? `${gameState.collectedKeys.length}/${totalRooms} clés` : 'Clé requise'}
+                    </span>
+                  </div>
+
+                  <div class="my-1 relative">
+                    <svg viewBox="0 0 160 132" class="w-36 h-28 drop-shadow-xl">
+                      ${doorUnlocked ? `<ellipse cx="80" cy="70" rx="68" ry="56" fill="#fde047" opacity="0.32" class="animate-twinkle"/>` : ''}
+                      <path d="M 24 126 L 24 64 A 56 56 0 0 1 136 64 L 136 126 Z" fill="${room.isFinalRoom ? '#991b1b' : '#5c280c'}" stroke="${room.isFinalRoom ? '#fde047' : '#d97706'}" stroke-width="6"/>
+                      <line x1="80" y1="10" x2="80" y2="126" stroke="#fde047" stroke-width="3"/>
+                      <circle cx="80" cy="54" r="18" fill="none" stroke="#16a34a" stroke-width="8"/>
+                      <circle cx="70" cy="44" r="3" fill="#ef4444"/>
+                      <circle cx="90" cy="44" r="3" fill="#ef4444"/>
+                      <circle cx="80" cy="71" r="4" fill="#dc2626"/>
+                      <circle cx="67" cy="86" r="4.5" fill="#fde047" stroke="#78350f" stroke-width="1.5"/>
+                      <circle cx="93" cy="86" r="4.5" fill="#fde047" stroke="#78350f" stroke-width="1.5"/>
+                      ${!doorUnlocked ? `
+                        <rect x="69" y="96" width="22" height="18" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+                        <path d="M 74 96 L 74 90 A 6 6 0 0 1 86 90 L 86 96" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+                      ` : `
+                        <text x="80" y="112" text-anchor="middle" font-size="22">✨</text>
+                      `}
+                    </svg>
+                  </div>
+
+                  <div class="text-xs text-amber-100/90 font-bold mb-2">${room.doorTitle}</div>
+
+                  <button onclick="tryOpenDoor()" class="btn-cartoon ${doorUnlocked ? (room.isFinalRoom ? 'btn-gold' : 'btn-emerald') : 'btn-wood'} w-full py-2.5 px-4 text-sm sm:text-base font-bold">
+                    ${doorUnlocked
+                      ? (room.isFinalRoom ? '🌟 Ouvrir la Grande Porte !' : '🚪 Ouvrir la porte magique ➜')
+                      : (room.isFinalRoom ? `🔒 Rassemble les ${totalRooms} clés (${gameState.collectedKeys.length}/${totalRooms})` : '🔒 Trouve la clé dans le coffre')
+                    }
+                  </button>
+                </div>
+
+              </aside>
+            </div>
+          </main>
+        </div>
+      `;
+    }
+
+    function renderVictoryScreen() {
+      const elapsedSec = gameState.startTime ? Math.max(1, Math.floor((Date.now() - gameState.startTime) / 1000)) : 0;
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = elapsedSec % 60;
+      const timeStr = `${mins} min ${secs.toString().padStart(2, '0')} s`;
+
+      return `
+        <div class="relative flex-1 flex items-center justify-center p-4 sm:p-8 overflow-hidden">
+          <div class="fixed inset-0 -z-10">
+            ${renderRoomBackdropSVG(6)}
+            <div class="absolute inset-0 bg-gradient-to-b from-indigo-950/45 via-slate-900/40 to-slate-950/75"></div>
+          </div>
+
+          <div class="parchment-card max-w-3xl w-full rounded-3xl p-6 sm:p-10 text-center animate-pop relative overflow-hidden">
+            <div class="text-5xl sm:text-6xl mb-2 animate-float">🛷✨🎄</div>
+            <div class="inline-block px-4 py-1 rounded-full bg-emerald-700 text-emerald-50 text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-3">
+              Semaine 15 • Mission accomplie à 100 % !
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-display font-bold text-red-700 mb-3">
+              Bravo, Maître Lutin Mathématicien !
+            </h1>
+
+            <p class="text-amber-950 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-6">
+              Tu as déverrouillé les <strong>4 coffres secrets</strong>, réuni les <strong>4 clés magiques</strong> et ouvert la <strong>Grande Porte Étoilée</strong> !
+              Grâce à ta maîtrise de la symétrie, des horloges et des lignes du temps, le Père Noël s'envole pile à l'heure pour sa grande tournée !
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+              <div class="bg-white/80 border-2 border-amber-400 rounded-2xl p-4">
+                <div class="text-3xl font-display font-bold text-emerald-700">${getTotalSolvedCount()} / 16</div>
+                <div class="text-xs font-extrabold uppercase text-amber-900">Énigmes résolues</div>
+              </div>
+              <div class="bg-white/80 border-2 border-amber-400 rounded-2xl p-4">
+                <div class="text-3xl font-display font-bold text-amber-600">${gameState.collectedKeys.length} / 4 🗝️</div>
+                <div class="text-xs font-extrabold uppercase text-amber-900">Clés récoltées</div>
+              </div>
+              <div class="bg-white/80 border-2 border-amber-400 rounded-2xl p-4">
+                <div class="text-2xl sm:text-3xl font-display font-bold text-blue-700">${timeStr}</div>
+                <div class="text-xs font-extrabold uppercase text-amber-900">Temps d'aventure</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-7">
+              ${ROOMS_DATA.map(r => `
+                <span class="px-3 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold">
+                  🗝️ ${r.keyName}
+                </span>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="backToWorkshopAfterVictory()" class="btn-cartoon btn-emerald px-6 py-3 text-base sm:text-lg font-bold">
+                🏰 Revoir la fabrique
+              </button>
+              <button onclick="resetGame()" class="btn-cartoon btn-crimson px-6 py-3 text-base sm:text-lg font-bold">
+                🔄 Rejouer l'aventure
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. SYSTÈME DE MODALES INTERACTIVES (24 ÉNIGMES, COFFRE, PLAN, PORTES 3D)
+       ========================================================================= */
+    let puzzleWorkspaceState = {};
+
+    function closeModal() {
+      if (gameState.isTransitioning) return;
+      SoundFX.click();
+      gameState.activeModal = null;
+      gameState.confirmingReset = false;
+      const modalRoot = document.getElementById('modal-root');
+      if (modalRoot) modalRoot.innerHTML = '';
+    }
+
+    function openPuzzleModal(puzzleId) {
+      if (gameState.isTransitioning) return;
+      SoundFX.click();
+      const room = getCurrentRoom();
+      const puzzle = room.puzzles.find(p => p.id === puzzleId);
+      if (!puzzle) return;
+
+      puzzleWorkspaceState = {
+        puzzleId,
+        feedback: null,
+        selectedMCQ: null,
+        gridSelected: new Set(gameState.solvedPuzzles[puzzleId] ? puzzle.expectedCells : []),
+        selectedLeft: null,
+        matchedPairs: gameState.solvedPuzzles[puzzleId]
+          ? (puzzle.pairs ? puzzle.pairs.map(p => p.id) : [])
+          : [],
+        shuffledRight: puzzle.pairs
+          ? [...puzzle.pairs].sort(() => Math.random() - 0.5)
+          : [],
+        clockHour: gameState.solvedPuzzles[puzzleId] ? puzzle.targetHour : (puzzle.startHour ?? 12),
+        clockMinute: gameState.solvedPuzzles[puzzleId] ? puzzle.targetMinute : (puzzle.startMinute ?? 0),
+        selectedChip: null,
+        slotValues: (() => {
+          const map = {};
+          if (puzzle.slots) {
+            puzzle.slots.forEach(s => {
+              map[s.id] = gameState.solvedPuzzles[puzzleId] ? s.answer : null;
+            });
+          }
+          return map;
+        })(),
+        selectedTileOrient: null,
+        placedTiles: (() => {
+          const map = {};
+          if (puzzle.targets) {
+            Object.keys(puzzle.targets).forEach(k => {
+              map[k] = gameState.solvedPuzzles[puzzleId] ? puzzle.targets[k] : null;
+            });
+          }
+          return map;
+        })(),
+        selectedBootDir: null,
+        ribbonSlots: gameState.solvedPuzzles[puzzleId] && puzzle.expected ? [...puzzle.expected] : [null, null, null],
+        inputVal: gameState.solvedPuzzles[puzzleId] ? String(puzzle.correct) : ''
+      };
+
+      gameState.activeModal = { type: 'puzzle', puzzle };
+      renderPuzzleModal();
+    }
+
+    function renderPuzzleModal() {
+      if (!gameState.activeModal || gameState.activeModal.type !== 'puzzle') return;
+      const { puzzle } = gameState.activeModal;
+      const solved = !!gameState.solvedPuzzles[puzzle.id];
+      const ordLabels = ['1er', '2e', '3e', '4e'];
+      const posLabel = ordLabels[puzzle.position - 1];
+
+      let interactiveBody = '';
+      if (puzzle.type === 'mcq') interactiveBody = renderMCQBody(puzzle, solved);
+      else if (puzzle.type === 'grid-reflect') interactiveBody = renderGridReflectBody(puzzle, solved);
+      else if (puzzle.type === 'match') interactiveBody = renderMatchBody(puzzle, solved);
+      else if (puzzle.type === 'problem') interactiveBody = renderProblemBody(puzzle, solved);
+      else if (puzzle.type === 'clock-set') interactiveBody = renderClockSetBody(puzzle, solved);
+      else if (puzzle.type === 'drag-match') interactiveBody = renderDragMatchBody(puzzle, solved);
+      else if (puzzle.type === 'tile-puzzle') interactiveBody = renderTilePuzzleBody(puzzle, solved);
+      else if (puzzle.type === 'ribbon-frieze') interactiveBody = renderRibbonFriezeBody(puzzle, solved);
+
+      const solvedBannerHTML = solved ? `
+        <div class="mb-4 bg-emerald-100 border-2 border-emerald-500 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="font-display text-emerald-900 text-base sm:text-lg">
+            🎉 Bravo ! Énigme réussie ! Voici le <strong>${posLabel} chiffre</strong> du code :
+          </div>
+          <div class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-display text-2xl font-bold shadow">
+            ${posLabel} chiffre = ${puzzle.digit}
+          </div>
+        </div>
+      ` : '';
+
+      const feedbackHTML = puzzleWorkspaceState.feedback ? `
+        <div class="mt-4 p-3.5 rounded-2xl border-2 font-bold text-sm sm:text-base ${
+          puzzleWorkspaceState.feedback.ok
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+            : 'bg-red-100 border-red-400 text-red-900'
+        }">
+          ${puzzleWorkspaceState.feedback.text}
+        </div>
+      ` : '';
+
+      // Mise à jour en place sans recréer ni réanimer la fenêtre (zéro flash)
+      const existingShell = document.getElementById('puzzle-modal-shell');
+      if (existingShell && existingShell.dataset.puzzleId === puzzle.id) {
+        const solvedZone = document.getElementById('puzzle-solved-banner');
+        const interactiveZone = document.getElementById('puzzle-interactive-zone');
+        const feedbackZone = document.getElementById('puzzle-feedback-zone');
+        if (solvedZone) solvedZone.innerHTML = solvedBannerHTML;
+        if (interactiveZone) interactiveZone.innerHTML = interactiveBody;
+        if (feedbackZone) feedbackZone.innerHTML = feedbackHTML;
+        return;
+      }
+
+      const modalRoot = document.getElementById('modal-root');
+      modalRoot.innerHTML = `
+        <div id="puzzle-modal-shell" data-puzzle-id="${puzzle.id}" class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeModal()">
+          <div class="parchment-card w-full max-w-3xl max-h-[92vh] overflow-y-auto custom-scroll rounded-3xl p-5 sm:p-7 animate-fade-soft relative">
+            <div class="flex items-start justify-between gap-3 pb-3 mb-4 border-b-2 border-amber-300">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl sm:text-4xl">${puzzle.icon}</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-800 text-amber-100">${puzzle.typeLabel}</span>
+                    <span class="text-xs font-bold text-amber-800">📐 ${puzzle.concept}</span>
+                  </div>
+                  <h3 class="text-xl sm:text-2xl font-display font-bold text-amber-950 leading-tight mt-0.5">${puzzle.title}</h3>
+                </div>
+              </div>
+              <button onclick="closeModal()" class="btn-cartoon btn-crimson w-10 h-10 flex items-center justify-center text-lg shrink-0" aria-label="Fermer">✕</button>
+            </div>
+
+            <div id="puzzle-solved-banner">${solvedBannerHTML}</div>
+
+            <div class="text-amber-950 text-base sm:text-lg leading-relaxed mb-4 font-semibold">
+              ${puzzle.prompt}
+            </div>
+
+            <div id="puzzle-interactive-zone">
+              ${interactiveBody}
+            </div>
+
+            <div id="puzzle-feedback-zone">${feedbackHTML}</div>
+
+            <div class="mt-5 pt-3 border-t-2 border-amber-300/70 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs font-bold text-amber-800">
+                🔑 Récompense : <span class="underline">${posLabel} chiffre du code secret</span>
+              </div>
+              <button onclick="closeModal()" class="btn-cartoon btn-wood px-5 py-2 text-sm">
+                ← Retour à la pièce
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function markPuzzleSolved(puzzle) {
+      const ordLabels = ['1er', '2e', '3e', '4e'];
+      const posLabel = ordLabels[puzzle.position - 1];
+      const wasAlreadySolved = !!gameState.solvedPuzzles[puzzle.id];
+      gameState.solvedPuzzles[puzzle.id] = true;
+
+      SoundFX.success();
+      launchConfetti(36);
+
+      puzzleWorkspaceState.feedback = {
+        ok: true,
+        text: `🌟 Magnifique ! Tu as découvert le <strong>${posLabel} chiffre</strong> du code secret : <strong>${puzzle.digit}</strong> ! (Il est maintenant affiché dans ta barre du haut.)`
+      };
+
+      renderApp();
+      renderPuzzleModal();
+
+      if (!wasAlreadySolved) {
+        showToast(`✨ ${posLabel} chiffre trouvé : <strong>${puzzle.digit}</strong> !`, 'gold');
+      }
+    }
+
+    function showPuzzleError(puzzle, customMsg = '') {
+      gameState.attemptsCount++;
+      SoundFX.error();
+      puzzleWorkspaceState.feedback = {
+        ok: false,
+        text: `❌ Pas tout à fait ! ${customMsg || puzzle.hint}`
+      };
+      renderPuzzleModal();
+    }
+
+    /* -------------------------------------------------------------------------
+       9A. CHOIX MULTIPLE (MCQ)
+       ------------------------------------------------------------------------- */
+    function renderMCQBody(puzzle, solved) {
+      return `
+        ${puzzle.visualHTML ? `<div class="mb-4">${puzzle.visualHTML()}</div>` : ''}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${puzzle.options.map(opt => {
+            const isCorrectAndSolved = solved && opt.id === puzzle.correct;
+            return `
+              <button onclick="handleMCQClick('${opt.id}')" class="btn-cartoon p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 ${
+                isCorrectAndSolved
+                  ? 'bg-emerald-100 border-emerald-500 text-emerald-950 shadow-md'
+                  : 'bg-white border-amber-400 hover:border-amber-600 text-amber-950 shadow'
+              }">
+                ${opt.svg ? opt.svg : ''}
+                <span class="font-display font-bold text-base sm:text-lg">${opt.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function handleMCQClick(optionId) {
+      const { puzzle } = gameState.activeModal;
+      if (optionId === puzzle.correct) {
+        markPuzzleSolved(puzzle);
+      } else {
+        showPuzzleError(puzzle);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9B. MINI-JEU INTERACTIF : QUADRILLAGE DE RÉFLEXION (IMAGE SYMÉTRIQUE)
+       ------------------------------------------------------------------------- */
+    function renderGridReflectBody(puzzle) {
+      const { rows, cols, axis, fixedCells, cellColor, rowColors, rowIcons } = puzzle;
+      const fixedSet = new Set(fixedCells);
+      const midCol = cols / 2;
+      const midRow = rows / 2;
+
+      let cellsHTML = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const key = `${r}-${c}`;
+          const isFixed = fixedSet.has(key);
+          const isInFixedRegion =
+            (axis === 'vertical' && c < midCol) ||
+            (axis === 'horizontal' && r < midRow);
+
+          const isSelected = puzzleWorkspaceState.gridSelected.has(key);
+          const isFilled = isFixed || isSelected;
+          const activeColor = (rowColors && rowColors[r]) ? rowColors[r] : cellColor;
+          const activeIcon = (rowIcons && rowIcons[r]) ? rowIcons[r] : (isFixed ? '★' : '✦');
+
+          const rightAxisBorder = axis === 'vertical' && c === midCol - 1 ? 'border-r-4 border-r-red-600' : '';
+          const bottomAxisBorder = axis === 'horizontal' && r === midRow - 1 ? 'border-b-4 border-b-red-600' : '';
+
+          cellsHTML += `
+            <button
+              type="button"
+              ${isInFixedRegion ? 'disabled' : `onclick="toggleGridCell('${key}')"`}
+              class="aspect-square rounded-lg border-2 flex items-center justify-center transition-colors duration-100 text-base sm:text-lg font-bold ${rightAxisBorder} ${bottomAxisBorder} ${
+                isInFixedRegion
+                  ? 'border-amber-400/70 cursor-default'
+                  : 'border-amber-500 hover:border-amber-700 cursor-pointer bg-white'
+              }"
+              style="background-color: ${isFilled ? activeColor : (isInFixedRegion ? '#fef3c7' : '#ffffff')};"
+              aria-label="Case ligne ${r + 1} colonne ${c + 1}"
+            >
+              ${isFilled ? `<span class="text-white/95 drop-shadow-sm text-xs sm:text-sm">${activeIcon}</span>` : ''}
+            </button>
+          `;
+        }
+      }
+
+      const maxWidthClass = cols >= 7 ? 'max-w-[420px]' : 'max-w-[330px]';
+
+      return `
+        <div class="flex flex-col items-center gap-4">
+          <div class="text-xs sm:text-sm font-bold text-amber-900 bg-amber-100 px-4 py-1.5 rounded-full text-center">
+            La ligne rouge épaisse représente l'<strong>axe de réflexion</strong>. Clique sur les cases blanches pour les colorier ou les effacer.
+          </div>
+          <div class="p-3 bg-amber-200/80 border-4 border-amber-700 rounded-2xl shadow-inner w-full ${maxWidthClass}">
+            <div class="grid gap-1.5" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+              ${cellsHTML}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 justify-center">
+            <button onclick="clearGridSelection()" class="btn-cartoon btn-wood px-4 py-2 text-sm">🧹 Effacer</button>
+            <button onclick="validateGridReflect()" class="btn-cartoon btn-emerald px-6 py-2.5 text-base font-bold">✅ Vérifier ma réflexion</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleGridCell(key) {
+      SoundFX.click();
+      if (puzzleWorkspaceState.gridSelected.has(key)) {
+        puzzleWorkspaceState.gridSelected.delete(key);
+      } else {
+        puzzleWorkspaceState.gridSelected.add(key);
+      }
+      puzzleWorkspaceState.feedback = null;
+      renderPuzzleModal();
+    }
+
+    function clearGridSelection() {
+      SoundFX.click();
+      puzzleWorkspaceState.gridSelected.clear();
+      puzzleWorkspaceState.feedback = null;
+      renderPuzzleModal();
+    }
+
+    function validateGridReflect() {
+      const { puzzle } = gameState.activeModal;
+      const expected = new Set(puzzle.expectedCells);
+      const selected = puzzleWorkspaceState.gridSelected;
+
+      const exactMatch = expected.size === selected.size && [...expected].every(k => selected.has(k));
+      if (exactMatch) {
+        markPuzzleSolved(puzzle);
+      } else {
+        showPuzzleError(puzzle);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9C. ASSOCIER / JUMELER (MATCH PAIRS)
+       ------------------------------------------------------------------------- */
+    function renderMatchBody(puzzle) {
+      const matched = new Set(puzzleWorkspaceState.matchedPairs);
+      const selL = puzzleWorkspaceState.selectedLeft;
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold uppercase text-amber-800 text-center">1. Choisis un élément</div>
+            ${puzzle.pairs.map((p, idx) => {
+              const isDone = matched.has(p.id);
+              const isSel = selL === p.id;
+              return `
+                <button
+                  type="button"
+                  ${isDone ? 'disabled' : `onclick="selectMatchLeft('${p.id}')"`}
+                  class="w-full p-3 rounded-2xl border-2 font-bold text-sm sm:text-base flex items-center justify-between gap-2 transition-all ${
+                    isDone
+                      ? 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-85'
+                      : isSel
+                      ? 'bg-amber-200 border-amber-600 text-amber-950 scale-[1.02] shadow-md'
+                      : 'bg-white border-amber-400 hover:border-amber-600 text-amber-950 cursor-pointer'
+                  }"
+                >
+                  <div class="flex items-center justify-center flex-1">
+                    ${p.leftHTML ? p.leftHTML : `<span>${p.left}</span>`}
+                  </div>
+                  ${isDone ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-xs">✓ #${idx + 1}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold uppercase text-amber-800 text-center">2. Associe sa paire</div>
+            ${puzzleWorkspaceState.shuffledRight.map((p) => {
+              const isDone = matched.has(p.id);
+              const origIdx = puzzle.pairs.findIndex(x => x.id === p.id);
+              return `
+                <button
+                  type="button"
+                  ${isDone ? 'disabled' : `onclick="selectMatchRight('${p.id}')"`}
+                  class="w-full min-h-[58px] p-3 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-between gap-2 transition-all ${
+                    isDone
+                      ? 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-85'
+                      : selL
+                      ? 'bg-amber-50 border-amber-500 hover:bg-amber-200 text-amber-950 cursor-pointer'
+                      : 'bg-white border-amber-300 text-amber-950 cursor-pointer'
+                  }"
+                >
+                  <span class="flex-1 text-center">${p.right}</span>
+                  ${isDone ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-sans">✓ #${origIdx + 1}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMatchLeft(pairId) {
+      SoundFX.click();
+      puzzleWorkspaceState.selectedLeft = pairId;
+      puzzleWorkspaceState.feedback = null;
+      renderPuzzleModal();
+    }
+
+    function selectMatchRight(pairId) {
+      const { puzzle } = gameState.activeModal;
+      if (!puzzleWorkspaceState.selectedLeft) {
+        showPuzzleError(puzzle, "Clique d'abord sur un élément dans la colonne de gauche !");
+        return;
+      }
+      if (puzzleWorkspaceState.selectedLeft === pairId) {
+        SoundFX.place();
+        puzzleWorkspaceState.matchedPairs.push(pairId);
+        puzzleWorkspaceState.selectedLeft = null;
+        puzzleWorkspaceState.feedback = { ok: true, text: "✅ Excellente association !" };
+        if (puzzleWorkspaceState.matchedPairs.length === puzzle.pairs.length) {
+          markPuzzleSolved(puzzle);
+        } else {
+          renderPuzzleModal();
+        }
+      } else {
+        puzzleWorkspaceState.selectedLeft = null;
+        showPuzzleError(puzzle);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9D. RÉSOLUTION DE PROBLÈMES (TEXTE + SUPPORT VISUEL + CALCUL)
+       ------------------------------------------------------------------------- */
+    function renderProblemBody(puzzle) {
+      return `
+        ${puzzle.visualHTML ? `<div class="mb-4">${puzzle.visualHTML()}</div>` : ''}
+        <form onsubmit="event.preventDefault(); validateProblemAnswer();" class="flex flex-col sm:flex-row items-center justify-center gap-3 bg-white/80 border-2 border-amber-300 rounded-2xl p-4">
+          <label for="problem-num-input" class="font-display text-amber-950 text-base sm:text-lg">Ta réponse :</label>
+          <div class="flex items-center gap-2">
+            <input
+              id="problem-num-input"
+              type="number"
+              inputmode="numeric"
+              value="${puzzleWorkspaceState.inputVal}"
+              oninput="puzzleWorkspaceState.inputVal = this.value"
+              placeholder="?"
+              class="w-28 text-center text-2xl font-display font-bold py-2 px-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 focus:outline-none focus:ring-4 focus:ring-amber-300"
+            />
+            <span class="font-extrabold text-amber-900 text-base">${puzzle.unitLabel}</span>
+          </div>
+          <button type="submit" class="btn-cartoon btn-emerald px-6 py-2.5 text-base font-bold">
+            ✅ Valider
+          </button>
+        </form>
+      `;
+    }
+
+    function validateProblemAnswer() {
+      const { puzzle } = gameState.activeModal;
+      const val = parseInt(String(puzzleWorkspaceState.inputVal).trim(), 10);
+      if (Number.isNaN(val)) {
+        showPuzzleError(puzzle, "Inscris un nombre entier avant de valider !");
+        return;
+      }
+      if (val === puzzle.correct) {
+        markPuzzleSolved(puzzle);
+      } else {
+        showPuzzleError(puzzle);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9E. MINI-JEU INTERACTIF : RÉGLER L'HORLOGE ANALOGIQUE
+       ------------------------------------------------------------------------- */
+    function renderClockSetBody(puzzle) {
+      const h = puzzleWorkspaceState.clockHour;
+      const m = puzzleWorkspaceState.clockMinute;
+      const displayH = h === 0 ? 12 : h;
+      const displayM = String(m).padStart(2, '0');
+
+      return `
+        <div class="flex flex-col items-center gap-4 bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+          ${puzzle && puzzle.visualHTML ? `<div class="w-full">${puzzle.visualHTML()}</div>` : ''}
+          ${renderClockSVG(displayH, m, 200, 'Règle cette horloge')}
+          <div class="px-5 py-1.5 rounded-xl bg-amber-950 text-yellow-300 font-display text-2xl font-bold tracking-wider shadow-inner">
+            ${displayH} h ${displayM}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full max-w-lg">
+            <button type="button" onclick="adjustClock(-1, 0)" class="btn-cartoon btn-crimson py-2 text-sm font-bold">− 1 heure</button>
+            <button type="button" onclick="adjustClock(1, 0)" class="btn-cartoon btn-crimson py-2 text-sm font-bold">+ 1 heure</button>
+            <button type="button" onclick="adjustClock(0, -5)" class="btn-cartoon btn-gold py-2 text-sm font-bold">− 5 min</button>
+            <button type="button" onclick="adjustClock(0, 5)" class="btn-cartoon btn-gold py-2 text-sm font-bold">+ 5 min</button>
+          </div>
+
+          <button type="button" onclick="validateClockSet()" class="btn-cartoon btn-emerald px-7 py-2.5 text-base font-bold">
+            ✅ Valider cette heure
+          </button>
+        </div>
+      `;
+    }
+
+    function adjustClock(dh, dm) {
+      SoundFX.click();
+      let totalMins = (puzzleWorkspaceState.clockHour % 12) * 60 + puzzleWorkspaceState.clockMinute;
+      totalMins = (totalMins + dh * 60 + dm + 720) % 720;
+      const newH = Math.floor(totalMins / 60);
+      puzzleWorkspaceState.clockHour = newH === 0 ? 12 : newH;
+      puzzleWorkspaceState.clockMinute = totalMins % 60;
+      puzzleWorkspaceState.feedback = null;
+      renderPuzzleModal();
+    }
+
+    function validateClockSet() {
+      const { puzzle } = gameState.activeModal;
+      const currH = puzzleWorkspaceState.clockHour % 12;
+      const targH = puzzle.targetHour % 12;
+      if (currH === targH && puzzleWorkspaceState.clockMinute === puzzle.targetMinute) {
+        markPuzzleSolved(puzzle);
+      } else {
+        showPuzzleError(puzzle);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9F. GLISSER ET DÉPOSER (DRAG & DROP + CLIC TACTILE UNIVERSEL)
+       ------------------------------------------------------------------------- */
+    function renderDragMatchBody(puzzle) {
+      const usedChips = new Set(Object.values(puzzleWorkspaceState.slotValues).filter(Boolean));
+      const availableChips = puzzle.chips
+        .map((label, idx) => ({ label, idx }))
+        .filter(item => !usedChips.has(item.label));
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-amber-100/90 border-2 border-amber-400 rounded-2xl p-3">
+            <div class="text-xs font-extrabold uppercase text-amber-800 mb-2 text-center">
+              Étiquettes à glisser (ou clique sur une étiquette puis sur une case)
+            </div>
+            <div class="flex flex-wrap justify-center gap-2.5 min-h-[46px]">
+              ${availableChips.length === 0
+                ? `<span class="text-sm font-bold text-emerald-800 self-center">Toutes les étiquettes sont placées ! Clique sur Vérifier.</span>`
+                : availableChips.map(({ label, idx }) => {
+                    const isSel = puzzleWorkspaceState.selectedChip === label;
+                    return `
+                      <div
+                        draggable="true"
+                        ondragstart="handleDragChipStart(event, ${idx})"
+                        onclick="selectDragChipByIndex(${idx})"
+                        class="drag-chip ${isSel ? 'selected-chip' : ''} px-4 py-2 rounded-xl bg-gradient-to-b from-yellow-200 to-amber-400 border-2 border-amber-700 text-amber-950 font-display font-bold text-sm sm:text-base shadow"
+                      >
+                        ${label}
+                      </div>
+                    `;
+                  }).join('')
+              }
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${puzzle.slots.map(slot => {
+              const placed = puzzleWorkspaceState.slotValues[slot.id];
+              return `
+                <div
+                  ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                  ondragleave="this.classList.remove('drag-over');"
+                  ondrop="event.preventDefault(); this.classList.remove('drag-over'); dropChipInSlot('${slot.id}', event.dataTransfer.getData('text/plain'));"
+                  onclick="handleSlotClick('${slot.id}')"
+                  class="drop-zone cursor-pointer p-3 rounded-2xl border-2 flex items-center justify-between gap-2 ${
+                    placed
+                      ? 'bg-emerald-50 border-emerald-500'
+                      : 'bg-white border-dashed border-amber-500 hover:bg-amber-50'
+                  }"
+                >
+                  <span class="font-extrabold text-amber-950 text-sm sm:text-base">${slot.prompt}</span>
+                  ${placed ? `
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-400 border-2 border-amber-800 text-amber-950 font-display font-bold text-sm shadow flex items-center gap-1.5">
+                      ${placed} <span class="text-xs opacity-70">✕</span>
+                    </span>
+                  ` : `
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-700 text-xs font-extrabold">Déposer ici</span>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex justify-center">
+            <button onclick="validateDragMatch()" class="btn-cartoon btn-emerald px-7 py-2.5 text-base font-bold">
+              ✅ Vérifier mes placements
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleDragChipStart(event, chipIndex) {
+      const { puzzle } = gameState.activeModal;
+      const chip = puzzle.chips[chipIndex];
+      if (!chip) return;
+      event.dataTransfer.setData('text/plain', chip);
+      puzzleWorkspaceState.selectedChip = chip;
+    }
+
+    function selectDragChipByIndex(chipIndex) {
+      const { puzzle } = gameState.activeModal;
+      const chip = puzzle.chips[chipIndex];
+      if (!chip) return;
+      SoundFX.click();
+      puzzleWorkspaceState.selectedChip = puzzleWorkspaceState.selectedChip === chip ? null : chip;
+      renderPuzzleModal();
+    }
+
+    function dropChipInSlot(slotId, chip) {
+      const value = chip || puzzleWorkspaceState.selectedChip;
+      if (!value) return;
+      SoundFX.place();
+      Object.keys(puzzleWorkspaceState.slotValues).forEach(k => {
+        if (puzzleWorkspaceState.slotValues[k] === value) puzzleWorkspaceState.slotValues[k] = null;
+      });
+      puzzleWorkspaceState.slotValues[slotId] = value;
+      puzzleWorkspaceState.selectedChip = null;
+      puzzleWorkspaceState.feedback = null;
+      renderPuzzleModal();
+    }
+
+    function handleSlotClick(slotId) {
+      if (puzzleWorkspaceState.selectedChip) {
+        dropChipInSlot(slotId, puzzleWorkspaceState.selectedChip);
+      } else if (puzzleWorkspaceState.slotValues[slotId]) {
+        SoundFX.click();
+        puzzleWorkspaceState.slotValues[slotId] = null;
+        renderPuzzleModal();
+      }
+    }
+
+    function validateDragMatch() {
+      const { puzzle } = gameState.activeModal;
+      const allFilled = puzzle.slots.every(s => puzzleWorkspaceState.slotValues[s.id]);
+      if (!allFilled) {
+        showPuzzleError(puzzle, "Place toutes les étiquettes avant de vérifier !");
+        return;
+      }
+      const allCorrect = puzzle.slots.every(s => puzzleWorkspaceState.slotValues[s.id] === s.answer);
+      if (allCorrect) {
+        markPuzzleSolved(puzzle);
+      } else {
+        showPuzzleError(puzzle);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9G. PUZZLE INTERACTIF : DALLAGE 2×2 PAR RÉFLEXION (3.2 & 6.3)
+       ------------------------------------------------------------------------- */
+    function renderTileSVGByType(motifType, orient, sizeClass = 'w-20 h-20') {
+      const inner = motifType === 'starry' ? motifStarryTile(orient) : motifGingerbreadTile(orient);
+      return `<svg viewBox="0 0 100 100" class="${sizeClass} rounded-lg block">${inner}</svg>`;
+    }
+
+    function renderTilePuzzleBody(puzzle) {
+      const slotsOrder = ['TL', 'TR', 'BL', 'BR'];
+      const slotNames = { TL: 'Haut-Gauche', TR: 'Haut-Droite', BL: 'Bas-Gauche', BR: 'Bas-Droite' };
+
+      return `
+        <div class="flex flex-col md:flex-row items-center justify-center gap-6">
+          <div class="relative p-3 bg-amber-900 rounded-2xl border-4 border-amber-500 shadow-xl">
+            <div class="grid grid-cols-2 gap-2 relative">
+              ${slotsOrder.map(slotKey => {
+                const isFixed = slotKey === puzzle.fixedSlot;
+                const placed = isFixed ? puzzle.fixedOrient : puzzleWorkspaceState.placedTiles[slotKey];
+                return `
+                  <div
+                    ${isFixed ? '' : `
+                      ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                      ondragleave="this.classList.remove('drag-over');"
+                      ondrop="event.preventDefault(); this.classList.remove('drag-over'); placeTileInSlot('${slotKey}', event.dataTransfer.getData('text/plain'));"
+                      onclick="handleTileSlotClick('${slotKey}')"
+                    `}
+                    class="drop-zone w-28 h-28 sm:w-32 sm:h-32 rounded-xl flex items-center justify-center relative overflow-hidden ${
+                      isFixed
+                        ? 'ring-4 ring-yellow-300'
+                        : 'border-2 border-dashed border-amber-300 bg-amber-950/60 cursor-pointer hover:bg-amber-800/50'
+                    }"
+                  >
+                    ${placed
+                      ? renderTileSVGByType(puzzle.motifType, placed, 'w-full h-full')
+                      : `<span class="text-xs font-extrabold text-amber-200 text-center px-2">${slotNames[slotKey]}<br/>(Clique ou glisse)</span>`
+                    }
+                    ${isFixed ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-yellow-300 text-amber-950 text-[10px] font-black">MODÈLE</span>` : ''}
+                  </div>
+                `;
+              }).join('')}
+
+              <div class="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 border-l-4 border-dashed border-red-500 z-10"></div>
+              <div class="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 border-t-4 border-dashed border-red-500 z-10"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-3 max-w-xs">
+            <div class="text-xs font-extrabold uppercase text-amber-900 text-center">
+              Choisis un carreau puis clique sur la case cible (ou glisse-le) :
+            </div>
+            <div class="grid grid-cols-2 gap-3 bg-amber-100 p-3 rounded-2xl border-2 border-amber-400">
+              ${puzzle.trayOrients.map(orient => {
+                const isSel = puzzleWorkspaceState.selectedTileOrient === orient;
+                return `
+                  <div
+                    draggable="true"
+                    ondragstart="event.dataTransfer.setData('text/plain', '${orient}'); puzzleWorkspaceState.selectedTileOrient='${orient}';"
+                    onclick="selectTileOrient('${orient}')"
+                    class="drag-chip ${isSel ? 'selected-chip' : ''} p-1.5 rounded-xl bg-white border-2 border-amber-400 shadow cursor-pointer"
+                  >
+                    ${renderTileSVGByType(puzzle.motifType, orient, 'w-20 h-20')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <button onclick="validateTilePuzzle()" class="btn-cartoon btn-emerald w-full py-2.5 text-base font-bold">
+              ✅ Vérifier mon dallage
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTileOrient(orient) {
+      SoundFX.click();
+      puzzleWorkspaceState.selectedTileOrient = puzzleWorkspaceState.selectedTileOrient === orient ? null : orient;
+      renderPuzzleModal();
+    }
+
+    function placeTileInSlot(slotKey, orient) {
+      const val = orient || puzzleWorkspaceState.selectedTileOrient;
+      if (!val) return;
+      SoundFX.place();
+      puzzleWorkspaceState.placedTiles[slotKey] = val;
+      puzzleWorkspaceState.selectedTileOrient = null;
+      puzzleWorkspaceState.feedback = null;
+      renderPuzzleModal();
+    }
+
+    function handleTileSlotClick(slotKey) {
+      if (puzzleWorkspaceState.selectedTileOrient) {
+        placeTileInSlot(slotKey, puzzleWorkspaceState.selectedTileOrient);
+      } else if (puzzleWorkspaceState.placedTiles[slotKey]) {
+        SoundFX.click();
+        puzzleWorkspaceState.placedTiles[slotKey] = null;
+        renderPuzzleModal();
+      }
+    }
+
+    function validateTilePuzzle() {
+      const { puzzle } = gameState.activeModal;
+      const keys = Object.keys(puzzle.targets);
+      if (keys.some(k => !puzzleWorkspaceState.placedTiles[k])) {
+        showPuzzleError(puzzle, "Remplis les 3 cases vides du dallage avant de vérifier !");
+        return;
+      }
+      const allGood = keys.every(k => puzzleWorkspaceState.placedTiles[k] === puzzle.targets[k]);
+      if (allGood) {
+        markPuzzleSolved(puzzle);
+      } else {
+        showPuzzleError(puzzle);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9H. PUZZLE INTERACTIF : FRISE DE RUBAN PAR RÉFLEXIONS SUCCESSIVES (4.4)
+       ------------------------------------------------------------------------- */
+    function renderRibbonFriezeBody(puzzle) {
+      return `
+        <div class="space-y-5">
+          <div class="bg-amber-900/95 border-4 border-amber-500 rounded-2xl p-3 sm:p-4 overflow-x-auto">
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2 min-w-[300px]">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-amber-50 border-2 border-yellow-300 p-1 relative shrink-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full">${motifElfBoot(puzzle.firstDir)}</svg>
+                <span class="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 rounded bg-yellow-300 text-amber-950 text-[10px] font-black">1</span>
+              </div>
+
+              ${[0, 1, 2].map(idx => {
+                const dir = puzzleWorkspaceState.ribbonSlots[idx];
+                return `
+                  <div class="h-20 sm:h-24 w-1 border-l-4 border-dashed border-red-400 shrink-0"></div>
+                  <div
+                    ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                    ondragleave="this.classList.remove('drag-over');"
+                    ondrop="event.preventDefault(); this.classList.remove('drag-over'); placeBootInRibbon(${idx}, event.dataTransfer.getData('text/plain'));"
+                    onclick="handleRibbonSlotClick(${idx})"
+                    class="drop-zone w-20 h-20 sm:w-24 sm:h-24 rounded-xl border-2 border-dashed border-amber-300 bg-amber-950/60 hover:bg-amber-800/50 cursor-pointer flex items-center justify-center p-1 relative shrink-0"
+                  >
+                    ${dir
+                      ? `<svg viewBox="0 0 100 100" class="w-full h-full bg-amber-50 rounded-lg">${motifElfBoot(dir)}</svg>`
+                      : `<span class="text-amber-200 font-display text-2xl">?</span>`
+                    }
+                    <span class="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 rounded bg-amber-400 text-amber-950 text-[10px] font-black">${idx + 2}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-3">
+            <div class="text-xs font-extrabold uppercase text-amber-900 text-center">
+              Clique sur une botte puis sur la case 2, 3 ou 4 (ou glisse-la) :
+            </div>
+            <div class="flex gap-4">
+              ${['R', 'L'].map(dir => {
+                const isSel = puzzleWorkspaceState.selectedBootDir === dir;
+                return `
+                  <div
+                    draggable="true"
+                    ondragstart="event.dataTransfer.setData('text/plain', '${dir}'); puzzleWorkspaceState.selectedBootDir='${dir}';"
+                    onclick="selectBootDir('${dir}')"
+                    class="drag-chip ${isSel ? 'selected-chip' : ''} p-2 rounded-2xl bg-white border-2 border-amber-400 shadow flex flex-col items-center cursor-pointer"
+                  >
+                    <svg viewBox="0 0 100 100" class="w-16 h-16">${motifElfBoot(dir)}</svg>
+                    <span class="text-xs font-extrabold text-amber-950 mt-1">${dir === 'R' ? 'Pointe droite →' : '← Pointe gauche'}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <button onclick="validateRibbonFrieze()" class="btn-cartoon btn-emerald px-7 py-2.5 text-base font-bold">
+              ✅ Vérifier la frise
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectBootDir(dir) {
+      SoundFX.click();
+      puzzleWorkspaceState.selectedBootDir = puzzleWorkspaceState.selectedBootDir === dir ? null : dir;
+      renderPuzzleModal();
+    }
+
+    function placeBootInRibbon(idx, dir) {
+      const val = dir || puzzleWorkspaceState.selectedBootDir;
+      if (!val) return;
+      SoundFX.place();
+      puzzleWorkspaceState.ribbonSlots[idx] = val;
+      puzzleWorkspaceState.feedback = null;
+      renderPuzzleModal();
+    }
+
+    function handleRibbonSlotClick(idx) {
+      if (puzzleWorkspaceState.selectedBootDir) {
+        placeBootInRibbon(idx, puzzleWorkspaceState.selectedBootDir);
+      } else if (puzzleWorkspaceState.ribbonSlots[idx]) {
+        SoundFX.click();
+        puzzleWorkspaceState.ribbonSlots[idx] = null;
+        renderPuzzleModal();
+      }
+    }
+
+    function validateRibbonFrieze() {
+      const { puzzle } = gameState.activeModal;
+      if (puzzleWorkspaceState.ribbonSlots.some(v => !v)) {
+        showPuzzleError(puzzle, "Place une botte dans chacune des 3 cases vides !");
+        return;
+      }
+      const ok = puzzle.expected.every((exp, i) => puzzleWorkspaceState.ribbonSlots[i] === exp);
+      if (ok) {
+        markPuzzleSolved(puzzle);
+      } else {
+        showPuzzleError(puzzle);
+      }
+    }
+
+    /* =========================================================================
+       10. MODALE DU COFFRE À COMBINAISON (CADENAS 4 CHIFFRES + CLÉ)
+       ========================================================================= */
+    let chestCodeInput = [0, 0, 0, 0];
+    let chestFeedback = null;
+
+    function openChestModal() {
+      if (gameState.isTransitioning) return;
+      SoundFX.click();
+      const room = getCurrentRoom();
+      const alreadyOpen = !!gameState.openedChests[room.id];
+      chestCodeInput = alreadyOpen ? [...room.code] : [0, 0, 0, 0];
+      chestFeedback = null;
+      gameState.activeModal = { type: 'chest' };
+      renderChestModal();
+    }
+
+    function renderChestModal() {
+      const room = getCurrentRoom();
+      const alreadyOpen = !!gameState.openedChests[room.id];
+      const discovered = getRoomDiscoveredCode(room);
+      const ordLabels = ['1er', '2e', '3e', '4e'];
+
+      const bodyHTML = `
+        <div class="text-4xl mb-1">${alreadyOpen ? '🗝️✨' : '🧰🔐'}</div>
+        <h3 class="text-2xl font-display font-bold text-yellow-300 mb-1">
+          ${alreadyOpen ? 'Coffre ouvert !' : `Coffre de ${room.title}`}
+        </h3>
+        <p class="text-sm text-amber-100/90 mb-4">
+          ${alreadyOpen
+            ? `Tu as déjà récupéré la <strong>${room.keyName}</strong> ! Tu peux maintenant ouvrir la porte magique.`
+            : "Compose le code secret à 4 chiffres trouvé grâce aux énigmes de cette pièce."
+          }
+        </p>
+
+        <!-- Rappel visuel permanent des chiffres découverts et de leur position -->
+        <div class="bg-black/40 border-2 border-amber-500/50 rounded-2xl p-3 mb-5">
+          <div class="text-xs font-extrabold uppercase text-amber-300 mb-2">Tes indices récoltés dans cette pièce :</div>
+          <div class="flex justify-center gap-3">
+            ${discovered.map((d, i) => `
+              <div class="flex flex-col items-center">
+                <span class="text-[11px] font-bold text-amber-200">${ordLabels[i]}</span>
+                <span class="w-9 h-9 rounded-lg flex items-center justify-center font-display text-lg font-bold ${
+                  d !== null ? 'bg-yellow-300 text-amber-950' : 'bg-amber-950 text-amber-400/50 border border-amber-700'
+                }">${d !== null ? d : '_'}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Cadenas à 4 molettes tactiles -->
+        <div class="flex justify-center gap-3 sm:gap-4 mb-5">
+          ${chestCodeInput.map((val, idx) => `
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="text-xs font-extrabold text-amber-300">${ordLabels[idx]}</span>
+              <button type="button" ${alreadyOpen ? 'disabled' : `onclick="stepChestDigit(${idx}, 1)"`} class="btn-cartoon btn-wood w-12 h-9 flex items-center justify-center text-sm" aria-label="Augmenter le ${ordLabels[idx]} chiffre">▲</button>
+              <div class="w-14 h-16 rounded-xl bg-gradient-to-b from-amber-100 via-yellow-50 to-amber-200 border-4 border-amber-600 text-amber-950 font-display text-3xl font-bold flex items-center justify-center shadow-inner">
+                ${val}
+              </div>
+              <button type="button" ${alreadyOpen ? 'disabled' : `onclick="stepChestDigit(${idx}, -1)"`} class="btn-cartoon btn-wood w-12 h-9 flex items-center justify-center text-sm" aria-label="Diminuer le ${ordLabels[idx]} chiffre">▼</button>
+            </div>
+          `).join('')}
+        </div>
+
+        ${chestFeedback ? `
+          <div class="mb-4 p-3 rounded-xl border-2 text-sm font-bold ${
+            chestFeedback.ok
+              ? 'bg-emerald-900/90 border-emerald-400 text-emerald-100'
+              : 'bg-red-900/90 border-red-400 text-red-100'
+          }">
+            ${chestFeedback.text}
+          </div>
+        ` : ''}
+
+        <div class="flex flex-wrap justify-center gap-3">
+          ${alreadyOpen ? `
+            <button onclick="closeModal()" class="btn-cartoon btn-emerald px-6 py-3 text-base font-bold">
+              🚪 Aller vers la porte magique !
+            </button>
+          ` : `
+            <button onclick="validateChestCode()" class="btn-cartoon btn-gold px-7 py-3 text-lg font-bold">
+              🔓 Ouvrir le coffre !
+            </button>
+          `}
+        </div>
+      `;
+
+      // Mise à jour en place des molettes sans réanimer toute la fenêtre
+      const existingShell = document.getElementById('chest-modal-shell');
+      if (existingShell && Number(existingShell.dataset.roomId) === room.id) {
+        const bodyEl = document.getElementById('chest-modal-body');
+        if (bodyEl) bodyEl.innerHTML = bodyHTML;
+        return;
+      }
+
+      const modalRoot = document.getElementById('modal-root');
+      modalRoot.innerHTML = `
+        <div id="chest-modal-shell" data-room-id="${room.id}" class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="wood-panel max-w-lg w-full rounded-3xl p-6 text-center animate-fade-soft relative">
+            <button onclick="closeModal()" class="btn-cartoon btn-crimson w-9 h-9 flex items-center justify-center absolute top-4 right-4" aria-label="Fermer">✕</button>
+            <div id="chest-modal-body">${bodyHTML}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function stepChestDigit(idx, delta) {
+      SoundFX.click();
+      chestCodeInput[idx] = (chestCodeInput[idx] + delta + 10) % 10;
+      chestFeedback = null;
+      renderChestModal();
+    }
+
+    function validateChestCode() {
+      const room = getCurrentRoom();
+      const match = room.code.every((c, i) => c === chestCodeInput[i]);
+      if (match) {
+        gameState.openedChests[room.id] = true;
+        if (!gameState.collectedKeys.includes(room.id)) {
+          gameState.collectedKeys.push(room.id);
+        }
+        SoundFX.chestOpen();
+        launchConfetti(60);
+        chestFeedback = {
+          ok: true,
+          text: `🎉 CLIC ! Le coffre s'ouvre ! Tu obtiens la <strong>${room.keyName}</strong> (${gameState.collectedKeys.length}/${ROOMS_DATA.length}) !`
+        };
+        renderApp();
+        renderChestModal();
+        showToast(`🗝️ ${room.keyName} ajoutée à ton trousseau !`, 'gold');
+      } else {
+        SoundFX.error();
+        const solvedCount = getRoomDiscoveredCode(room).filter(x => x !== null).length;
+        chestFeedback = {
+          ok: false,
+          text: solvedCount < 4
+            ? `❌ Ce n'est pas le bon code ! Résous d'abord les 4 énigmes de la pièce (${solvedCount}/4 résolues) pour connaître tous les chiffres.`
+            : "❌ Ce n'est pas le bon code ! Vérifie bien l'ordre exact (1er, 2e, 3e, 4e) de tes indices ci-dessus."
+        };
+        renderChestModal();
+      }
+    }
+
+    /* =========================================================================
+       11. PORTES MAGIQUES ANIMÉES EN 3D (TRANSITIONS & GRANDE PORTE FINALE)
+       ========================================================================= */
+    function tryOpenDoor() {
+      if (gameState.isTransitioning) return;
+      const room = getCurrentRoom();
+      const isFinal = !!room.isFinalRoom;
+      const totalRooms = ROOMS_DATA.length;
+
+      if (isFinal && gameState.collectedKeys.length < totalRooms) {
+        SoundFX.error();
+        showToast(`🔒 Il te faut les ${totalRooms} clés pour ouvrir la Grande Porte (${gameState.collectedKeys.length}/${totalRooms}) !`, 'error');
+        return;
+      }
+      if (!isFinal && !hasKeyForRoom(room.id)) {
+        SoundFX.error();
+        showToast("🔒 Ouvre d'abord le coffre de cette pièce pour obtenir la clé !", 'error');
+        return;
+      }
+
+      launchDoorTransition(room);
+    }
+
+    function launchDoorTransition(room) {
+      const isGrand = !!room.isFinalRoom;
+      const nextRoom = !isGrand ? ROOMS_DATA[gameState.currentRoomIndex + 1] : null;
+      const modalRoot = document.getElementById('modal-root');
+
+      gameState.isTransitioning = true;
+      gameState.activeModal = { type: 'door' };
+      SoundFX.click();
+
+      modalRoot.innerHTML = `
+        <div class="fixed inset-0 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-4 z-50">
+          <div class="text-center mb-4 animate-pop">
+            <div class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-yellow-300 mb-1">
+              ${isGrand ? '✨ LES 4 CLÉS SONT RÉUNIES ! ✨' : `🗝️ ${room.keyName} insérée !`}
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-display font-bold text-white drop-shadow-lg">
+              ${isGrand ? 'La Grande Porte Étoilée de Noël' : `Vers : ${nextRoom.title}`}
+            </h2>
+          </div>
+
+          <div id="magic-door-3d" class="door-stage-3d">
+            <div class="door-portal-glow flex flex-col items-center justify-center text-center p-6">
+              <div class="text-5xl sm:text-6xl mb-2 animate-float">${isGrand ? '🛷🌟🎄' : '✨🚪✨'}</div>
+              <div class="font-display text-2xl sm:text-3xl font-bold text-amber-950 drop-shadow">
+                ${isGrand ? 'En route pour la livraison !' : nextRoom.title}
+              </div>
+            </div>
+
+            <div class="door-leaf door-leaf-left ${isGrand ? 'grand-leaf' : ''} flex flex-col items-end justify-center pr-4">
+              <div class="w-4/5 h-3/4 border-4 border-amber-400/50 rounded-tl-[120px] rounded-bl-lg flex items-center justify-end pr-3">
+                <div class="w-5 h-5 rounded-full bg-gradient-to-b from-yellow-200 to-amber-500 border-2 border-amber-900 shadow-lg"></div>
+              </div>
+              <div class="absolute top-12 right-5 text-3xl opacity-85">${isGrand ? '⭐' : '❄️'}</div>
+              <div class="absolute bottom-12 right-6 text-2xl opacity-80">🎄</div>
+            </div>
+
+            <div class="door-leaf door-leaf-right ${isGrand ? 'grand-leaf' : ''} flex flex-col items-start justify-center pl-4">
+              <div class="w-4/5 h-3/4 border-4 border-amber-400/50 rounded-tr-[120px] rounded-br-lg flex items-center justify-start pl-3">
+                <div class="w-5 h-5 rounded-full bg-gradient-to-b from-yellow-200 to-amber-500 border-2 border-amber-900 shadow-lg"></div>
+              </div>
+              <div class="absolute top-12 left-5 text-3xl opacity-85">${isGrand ? '⭐' : '❄️'}</div>
+              <div class="absolute bottom-12 left-6 text-2xl opacity-80">🎁</div>
+            </div>
+
+            <div class="door-frame-arch ${isGrand ? 'grand-arch' : ''}">
+              <div class="absolute -top-6 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-emerald-700 border-2 border-yellow-300 text-yellow-200 font-display text-sm shadow-xl whitespace-nowrap">
+                ${isGrand ? '🗝️🗝️ 4 CLÉS MAGIQUES 🗝️🗝️' : '🎀 Fabrique du Père Noël 🎀'}
+              </div>
+            </div>
+          </div>
+
+          <div id="door-status-msg" class="mt-6 text-amber-200 font-display text-lg sm:text-xl animate-pulse text-center">
+            Déverrouillage magique en cours...
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const doorEl = document.getElementById('magic-door-3d');
+        const statusEl = document.getElementById('door-status-msg');
+        if (!doorEl) {
+          gameState.isTransitioning = false;
+          return;
+        }
+
+        doorEl.classList.add('is-open');
+        if (isGrand) {
+          SoundFX.victory();
+          launchConfetti(90);
+          statusEl.textContent = "✨ La Grande Porte s'ouvre sur la nuit étoilée ! ✨";
+        } else {
+          SoundFX.doorOpen();
+          launchConfetti(45);
+          statusEl.textContent = `✨ Bienvenue dans : ${nextRoom.title} ! ✨`;
+        }
+
+        for (let i = 0; i < 24; i++) {
+          const p = document.createElement('div');
+          p.className = 'magic-particle text-xl sm:text-2xl';
+          p.textContent = ['✨', '⭐', '❄️', '🌟'][i % 4];
+          const angle = (i / 24) * Math.PI * 2;
+          const dist = 130 + Math.random() * 140;
+          p.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(0)}px`);
+          p.style.setProperty('--ty', `${(Math.sin(angle) * dist).toFixed(0)}px`);
+          doorEl.appendChild(p);
+        }
+
+        setTimeout(() => {
+          document.getElementById('modal-root').innerHTML = '';
+          gameState.activeModal = null;
+          gameState.isTransitioning = false;
+          if (isGrand) {
+            gameState.screen = 'victory';
+            renderApp();
+            launchConfetti(100);
+          } else {
+            gameState.currentRoomIndex++;
+            if (gameState.currentRoomIndex > gameState.unlockedRoomIndex) {
+              gameState.unlockedRoomIndex = gameState.currentRoomIndex;
+            }
+            renderApp();
+          }
+        }, 2150);
+      }, 420);
+    }
+
+    /* =========================================================================
+       12. MODALE DU PLAN DE LA FABRIQUE (NAVIGATION ENTRE SALLES DÉBLOQUÉES)
+       ========================================================================= */
+    function openMapModal() {
+      if (gameState.isTransitioning) return;
+      SoundFX.click();
+      gameState.activeModal = { type: 'map' };
+      gameState.confirmingReset = false;
+      renderMapModal();
+    }
+
+    function renderMapModal() {
+      const bodyHTML = `
+        <div class="text-center mb-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Activité interactive • Semaine 15</div>
+          <h3 class="text-2xl sm:text-3xl font-display font-bold text-yellow-300">🗺️ Plan de la Fabrique</h3>
+          <p class="text-xs sm:text-sm text-amber-100/85 mt-1">
+            Progression globale : <strong class="text-emerald-300">${getTotalSolvedCount()} / 16 énigmes</strong> •
+            <strong class="text-yellow-300">${gameState.collectedKeys.length} / 4 clés</strong>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          ${ROOMS_DATA.map((r, idx) => {
+            const isUnlocked = idx <= gameState.unlockedRoomIndex;
+            const isCurrent = idx === gameState.currentRoomIndex;
+            const solvedInRoom = r.puzzles.filter(p => gameState.solvedPuzzles[p.id]).length;
+            const hasKey = hasKeyForRoom(r.id);
+
+            return `
+              <button
+                type="button"
+                ${isUnlocked ? `onclick="goToRoom(${idx})"` : 'disabled'}
+                class="text-left p-3.5 rounded-2xl border-2 transition-colors flex flex-col justify-between gap-2 ${
+                  isCurrent
+                    ? 'bg-amber-700/85 border-yellow-300 shadow-lg'
+                    : isUnlocked
+                    ? 'bg-amber-950/80 border-amber-500/60 hover:border-yellow-300 cursor-pointer'
+                    : 'bg-black/40 border-white/10 opacity-60 cursor-not-allowed'
+                }"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase ${isCurrent ? 'text-yellow-200' : 'text-amber-300'}">
+                    Niveau ${r.id} ${isCurrent ? '• Ici' : ''}
+                  </span>
+                  <span class="text-sm">${hasKey ? '🗝️' : isUnlocked ? '🔓' : '🔒'}</span>
+                </div>
+                <div class="font-display font-bold text-base text-white leading-tight">${r.title}</div>
+                <div class="flex items-center justify-between text-xs font-bold text-amber-100/80">
+                  <span>Énigmes : ${solvedInRoom}/4</span>
+                  <span class="${hasKey ? 'text-emerald-300' : 'text-amber-200/70'}">
+                    ${hasKey ? 'Clé obtenue ✓' : isUnlocked ? 'En cours' : 'Verrouillée'}
+                  </span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Zone d'actions du plan (sans jamais utiliser confirm()) -->
+        <div class="pt-3 border-t border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+          ${gameState.confirmingReset ? `
+            <div class="flex flex-wrap items-center gap-2 bg-red-950/90 border-2 border-red-400 rounded-xl px-3 py-2 w-full justify-between">
+              <span class="text-xs sm:text-sm font-bold text-red-100">Tout effacer et recommencer à la pièce 1 ?</span>
+              <div class="flex gap-2">
+                <button onclick="cancelResetPrompt()" class="btn-cartoon btn-wood px-3 py-1.5 text-xs">Annuler</button>
+                <button onclick="resetGame()" class="btn-cartoon btn-crimson px-3 py-1.5 text-xs">Oui, recommencer</button>
+              </div>
+            </div>
+          ` : `
+            <button onclick="promptResetFromMap()" class="btn-cartoon btn-crimson px-4 py-2 text-xs sm:text-sm">
+              🔄 Recommencer l'aventure
+            </button>
+            <button onclick="closeModal()" class="btn-cartoon btn-gold px-5 py-2 text-sm font-bold">
+              Continuer la mission
+            </button>
+          `}
+        </div>
+      `;
+
+      const existingShell = document.getElementById('map-modal-shell');
+      if (existingShell) {
+        const bodyEl = document.getElementById('map-modal-body');
+        if (bodyEl) bodyEl.innerHTML = bodyHTML;
+        return;
+      }
+
+      const modalRoot = document.getElementById('modal-root');
+      modalRoot.innerHTML = `
+        <div id="map-modal-shell" class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal()">
+          <div class="wood-panel max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll rounded-3xl p-5 sm:p-6 animate-fade-soft relative">
+            <button onclick="closeModal()" class="btn-cartoon btn-crimson w-9 h-9 flex items-center justify-center absolute top-4 right-4" aria-label="Fermer">✕</button>
+            <div id="map-modal-body">${bodyHTML}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function goToRoom(index) {
+      if (index < 0 || index >= ROOMS_DATA.length || index > gameState.unlockedRoomIndex) return;
+      SoundFX.click();
+      gameState.currentRoomIndex = index;
+      gameState.activeModal = null;
+      document.getElementById('modal-root').innerHTML = '';
+      renderApp();
+    }
+
+    function promptResetFromMap() {
+      SoundFX.click();
+      gameState.confirmingReset = true;
+      renderMapModal();
+    }
+
+    function cancelResetPrompt() {
+      SoundFX.click();
+      gameState.confirmingReset = false;
+      renderMapModal();
+    }
+
+    /* =========================================================================
+       13. CONTRÔLES GÉNÉRAUX DU JEU (DÉMARRAGE, SON, RÉINITIALISATION)
+       ========================================================================= */
+    function startGame() {
+      SoundFX.init();
+      SoundFX.doorOpen();
+      gameState.screen = 'room';
+      gameState.startTime = Date.now();
+      renderApp();
+      showToast("🎄 Bienvenue dans l'Atelier des Frises ! Résous les 4 énigmes.", 'gold');
+    }
+
+    function toggleMute() {
+      SoundFX.muted = !SoundFX.muted;
+      if (!SoundFX.muted) SoundFX.click();
+      renderApp();
+    }
+
+    function backToWorkshopAfterVictory() {
+      SoundFX.click();
+      gameState.screen = 'room';
+      gameState.currentRoomIndex = ROOMS_DATA.length - 1;
+      renderApp();
+    }
+
+    function resetGame() {
+      SoundFX.click();
+      gameState.screen = 'intro';
+      gameState.currentRoomIndex = 0;
+      gameState.unlockedRoomIndex = 0;
+      gameState.solvedPuzzles = {};
+      gameState.openedChests = {};
+      gameState.collectedKeys = [];
+      gameState.activeModal = null;
+      gameState.isTransitioning = false;
+      gameState.confirmingReset = false;
+      gameState.attemptsCount = 0;
+      gameState.startTime = null;
+      const modalRoot = document.getElementById('modal-root');
+      if (modalRoot) modalRoot.innerHTML = '';
+      renderApp();
+    }
+
+    /* Fermeture des modales via la touche Échap */
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && gameState.activeModal && !gameState.isTransitioning) {
+        closeModal();
+      }
+    });
+
+    /* Initialisation au chargement complet de la page */
+    window.onload = function () {
+      try {
+        initSnowCanvas();
+        renderApp();
+      } catch (err) {
+        console.error('Erreur lors de l’initialisation du jeu :', err);
+      }
+    };
+  </script>
+</body>
+</html>
